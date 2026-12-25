@@ -11,11 +11,12 @@ It is a small Docker Engine client with live container state, container controls
 
 ## Current Features
 
-- Live container list grouped by state
+- Searchable container list grouped by state
 - Real-time container start/stop updates from Docker's `/events` stream
 - Start and stop controls for containers
 - Container detail panel with image, state, ID, and command
-- Continuous container logs in the central panel
+- Live CPU, memory, network, disk I/O, and PID statistics for the selected running container
+- Continuous container logs with Follow, Copy logs, and Clear controls
 - Direct Docker Engine communication over `/var/run/docker.sock`
 - Channel-based background work with no shared mutable UI state
 
@@ -23,13 +24,13 @@ It is a small Docker Engine client with live container state, container controls
 
 ## User Interface
 
-Genet uses a three-panel layout:
+Genet uses a three-panel layout.
 
-- Left panel: running and exited containers
-- Center panel: live logs for the selected container
-- Right panel: container details and actions
+- Search by container name, image, or ID prefix on the left.
+- View live logs in the center. Turn on **Follow** to jump to the latest line.
+- Use **Details** to show or hide the right panel with container information, actions, and live stats.
 
-Selecting a container starts a continuous log stream and keeps the central log view updated without blocking the UI.
+Selecting a container loads its last 200 log lines from Docker and follows new output. Genet keeps up to 1,000 lines in memory. **Clear** empties the current view. Docker retains its history, so recent lines can reappear after a reconnect or restart.
 
 ---
 
@@ -41,6 +42,7 @@ Genet sends raw HTTP requests over Docker's Unix socket:
 GET /containers/json?all=1 HTTP/1.0
 GET /events HTTP/1.0
 GET /containers/{id}/logs?stdout=true&stderr=true&follow=true&tail=200 HTTP/1.0
+GET /containers/{id}/stats?stream=true HTTP/1.0
 POST /containers/{id}/start HTTP/1.0
 POST /containers/{id}/stop HTTP/1.0
 ```
@@ -49,7 +51,8 @@ Docker responds with:
 
 - JSON for container list queries
 - Newline-delimited JSON for Docker events
-- Multiplexed stdout/stderr frames for container logs
+- Plain text for terminal logs or multiplexed stdout/stderr frames for other containers
+- A stream of JSON samples for container stats
 
 The UI thread polls channels in `update()`, so Docker streams can keep running in background threads while the interface stays responsive.
 
@@ -83,7 +86,6 @@ The interesting parts are:
 ## Roadmap
 
 - Restart containers
-- CPU and memory statistics (`/stats`)
 - Container inspect view
 - Image and volume management
 - Multi-host support

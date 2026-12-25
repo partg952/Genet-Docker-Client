@@ -1,7 +1,30 @@
-use std::borrow::Cow;
 use std::error::Error;
-use std::io::{Read, Write};
+use std::io::{BufRead, Read, Write};
 use std::os::unix::net::UnixStream;
+
+pub fn read_stream_headers(reader: &mut impl BufRead) -> Result<String, Box<dyn Error>> {
+    let mut line = String::new();
+    reader.read_line(&mut line)?;
+    if line.split_whitespace().nth(1) != Some("200") {
+        return Err(format!("Docker request failed. {}", line.trim()).into());
+    }
+    let mut content_type = String::new();
+    loop {
+        line.clear();
+        if reader.read_line(&mut line)? == 0 {
+            return Err("Incomplete Docker response".into());
+        }
+        if line.trim().is_empty() {
+            return Ok(content_type);
+        }
+        if let Some((name, value)) = line.split_once(':') {
+            if name.eq_ignore_ascii_case("content-type") {
+                content_type = value.trim().to_ascii_lowercase();
+            }
+        }
+    }
+}
+
 pub struct Socket {
     pub socket_connection: UnixStream,
 }
