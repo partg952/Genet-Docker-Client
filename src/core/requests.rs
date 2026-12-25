@@ -24,25 +24,26 @@ pub fn get_containers() -> Result<Vec<parser::ContainerInfo>, Box<dyn Error>> {
     Ok(parsed_array)
 }
 
-pub fn start_container(id: &String) -> Result<(), Box<dyn Error>> {
-    let request_path = format!("POST /containers/{}/start", id);
-    let start_container_request = generate_raw_http_request(request_path);
-    let mut socket_instance = connection::Socket::connect_to_socket()?;
-    socket_instance.write_request(&start_container_request)?;
-    let response = socket_instance.read_response()?;
-    Ok(())
+pub fn set_container_running(id: &str, running: bool) -> Result<(), Box<dyn Error>> {
+    let action = if running { "start" } else { "stop" };
+    let request = generate_raw_http_request(format!("POST /containers/{id}/{action}"));
+    let mut socket = connection::Socket::connect_to_socket()?;
+    socket.write_request(&request)?;
+    check_action_response(&socket.read_response()?)
 }
-pub fn stop_container(id: &String) -> Result<(), Box<dyn Error>> {
-    let request_path = format!("POST /containers/{}/stop", id);
-    let stop_container_request = generate_raw_http_request(request_path);
-    let mut socket_instance = connection::Socket::connect_to_socket()?;
-    socket_instance.write_request(&stop_container_request)?;
-    Ok(())
-}
-pub fn restart_container(id: &String) -> Result<(), Box<dyn Error>> {
-    stop_container(id)?;
-    start_container(id)?;
-    Ok(())
+
+fn check_action_response(response: &str) -> Result<(), Box<dyn Error>> {
+    let status = response.lines().next().unwrap_or_default();
+    // Docker returns 304 if the container is already in the requested state.
+    if matches!(status.split_whitespace().nth(1), Some("204" | "304")) {
+        return Ok(());
+    }
+    let message = response
+        .split_once("\r\n\r\n")
+        .and_then(|(_, body)| serde_json::from_str::<serde_json::Value>(body).ok())
+        .and_then(|json| json["message"].as_str().map(str::to_owned))
+        .unwrap_or_else(|| format!("Unexpected Docker response. {status}"));
+    Err(message.into())
 }
 
 pub fn get_stats(id: String) -> mpsc::Receiver<Result<ContainerStats, String>> {
@@ -77,4 +78,26 @@ pub fn get_logs(id: &str) -> LogStream {
         "GET /containers/{id}/logs?stdout=true&stderr=true&follow=true&tail=200"
     ));
     LogStream::open(request)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_confirmed_actions_and_reports_docker_errors() {
+        for reply in [
+            "HTTP/1.0 204 No Content\r\n\r\n",
+            "HTTP/1.0 304 Not Modified\r\n\r\n",
+        ] {
+            assert!(check_action_response(reply).is_ok());
+        }
+        let failed =
+            "HTTP/1.0 500 Internal Server Error\r\n\r\n{\"message\":\"port already in use\"}";
+        assert_eq!(
+            check_action_response(failed).unwrap_err().to_string(),
+            "port already in use"
+        );
+        assert!(check_action_response("").is_err());
+    }
 }

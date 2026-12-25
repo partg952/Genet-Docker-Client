@@ -19,10 +19,18 @@ const ACCENT: Color32 = Color32::from_rgb(255, 156, 82);
 const GREEN: Color32 = Color32::from_rgb(75, 211, 160);
 const RED: Color32 = Color32::from_rgb(255, 125, 128);
 
+struct PendingAction {
+    id: String,
+    running: bool,
+    confirmed_by_event: bool,
+    result: mpsc::Receiver<Result<(), String>>,
+}
+
 pub struct DockerApp {
     containers: Vec<ContainerInfo>,
     selected_container: Option<String>,
     rx: mpsc::Receiver<DockerEvents>,
+    pending_action: Option<PendingAction>,
     logs: Vec<String>,
     logs_rx: Option<LogStream>,
     log_error: Option<String>,
@@ -177,6 +185,7 @@ impl DockerApp {
             containers: Vec::new(),
             selected_container: None,
             rx,
+            pending_action: None,
             logs: Vec::new(),
             logs_rx: None,
             log_error: None,
@@ -195,30 +204,106 @@ impl DockerApp {
     }
 
     fn refresh_containers(&mut self) {
-        let was_running = self.selected().is_some_and(|c| c.state == "running");
         match requests::get_containers() {
-            Ok(containers) => {
-                self.containers = containers;
-                self.error = None;
-                if self.selected().is_none() {
-                    self.selected_container = None;
-                    self.logs_rx = None;
-                    self.logs.clear();
-                    self.log_error = None;
-                    self.retry_logs_at = None;
-                } else if self.logs_rx.is_none()
-                    || (!was_running && self.selected().is_some_and(|c| c.state == "running"))
-                {
-                    self.open_logs();
-                }
-            }
+            Ok(containers) => self.replace_containers(containers),
             Err(error) => self.error = Some(format!("Could not load containers. {error}")),
+        }
+    }
+
+    fn replace_containers(&mut self, containers: Vec<ContainerInfo>) {
+        let was_running = self.selected().is_some_and(|c| c.state == "running");
+        self.containers = containers;
+        self.error = None;
+        if self.selected().is_none() {
+            self.selected_container = None;
+            self.logs_rx = None;
+            self.logs.clear();
+            self.log_error = None;
+            self.retry_logs_at = None;
+        } else if self.logs_rx.is_none()
+            || (!was_running && self.selected().is_some_and(|c| c.state == "running"))
+        {
+            self.open_logs();
         }
     }
 
     fn selected(&self) -> Option<&ContainerInfo> {
         let id = self.selected_container.as_ref()?;
         self.containers.iter().find(|c| &c.id == id)
+    }
+
+    fn set_running(&mut self, id: &str, running: bool) {
+        let Some(container) = self.containers.iter_mut().find(|c| c.id == id) else {
+            return;
+        };
+        let state = if running { "running" } else { "exited" };
+        if container.state == state {
+            return;
+        }
+        container.state = state.to_owned();
+        if self.selected_container.as_deref() == Some(id) {
+            if running {
+                self.open_logs();
+            } else {
+                self.retry_logs_at = None;
+            }
+        }
+    }
+
+    fn run_action(&mut self, id: String, running: bool) {
+        let (tx, result) = mpsc::channel();
+        let target = id.clone();
+        std::thread::spawn(move || {
+            let response = requests::set_container_running(&target, running)
+                .map_err(|error| error.to_string());
+            let _ = tx.send(response);
+        });
+        self.error = None;
+        self.pending_action = Some(PendingAction {
+            id,
+            running,
+            confirmed_by_event: false,
+            result,
+        });
+    }
+
+    fn update_container_states(&mut self) {
+        while let Ok(event) = self.rx.try_recv() {
+            let (details, running) = match event {
+                DockerEvents::StartContainer(details) => (details, true),
+                DockerEvents::StopContainer(details) => (details, false),
+                DockerEvents::Resync(containers) => {
+                    self.replace_containers(containers);
+                    continue;
+                }
+            };
+            if let Some(action) = &mut self.pending_action {
+                if action.id == details.container_id && action.running == running {
+                    action.confirmed_by_event = true;
+                }
+            }
+            self.set_running(&details.container_id, running);
+        }
+        let Some(action) = &self.pending_action else {
+            return;
+        };
+        let result = match action.result.try_recv() {
+            Ok(result) => result,
+            Err(mpsc::TryRecvError::Empty) => return,
+            Err(mpsc::TryRecvError::Disconnected) => {
+                Err("Container request interrupted".to_owned())
+            }
+        };
+        // A later event may already have changed the state again.
+        match result {
+            Ok(()) if !action.confirmed_by_event => {
+                let id = action.id.clone();
+                self.set_running(&id, action.running);
+            }
+            Err(error) => self.error = Some(error),
+            Ok(()) => {}
+        }
+        self.pending_action = None;
     }
 
     fn open_logs(&mut self) {
@@ -449,6 +534,7 @@ impl DockerApp {
         };
         let id = &container.id;
         let running = container.state == "running";
+        let available = self.pending_action.is_none();
         let mut action = None;
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
@@ -476,24 +562,35 @@ impl DockerApp {
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     let width = (ui.available_width() - ui.spacing().item_spacing.x) / 2.0;
-                    let start = Button::new(RichText::new("Start").strong().color(GREEN))
+                    let pending = self.pending_action.as_ref().filter(|a| a.id == *id);
+                    let start_label = if pending.is_some_and(|a| a.running) {
+                        "Starting…"
+                    } else {
+                        "Start"
+                    };
+                    let stop_label = if pending.is_some_and(|a| !a.running) {
+                        "Stopping…"
+                    } else {
+                        "Stop"
+                    };
+                    let start = Button::new(RichText::new(start_label).strong().color(GREEN))
                         .fill(GREEN.gamma_multiply(0.12));
-                    let stop = Button::new(RichText::new("Stop").strong().color(RED))
+                    let stop = Button::new(RichText::new(stop_label).strong().color(RED))
                         .fill(RED.gamma_multiply(0.12));
                     if ui
-                        .add_enabled(!running, start.min_size(vec2(width, 36.0)))
+                        .add_enabled(available && !running, start.min_size(vec2(width, 36.0)))
                         .clicked()
                     {
-                        action = Some(requests::start_container(id));
+                        action = Some(true);
                     }
                     if ui
                         .add_enabled(
-                            running || container.state == "paused",
+                            available && (running || container.state == "paused"),
                             stop.min_size(vec2(width, 36.0)),
                         )
                         .clicked()
                     {
-                        action = Some(requests::stop_container(id));
+                        action = Some(false);
                     }
                 });
                 ui.add_space(10.0);
@@ -535,8 +632,8 @@ impl DockerApp {
                         );
                     });
             });
-        if let Some(result) = action {
-            self.error = result.err().map(|error| error.to_string());
+        if let Some(running) = action {
+            self.run_action(id.clone(), running);
         }
     }
 
@@ -613,30 +710,8 @@ impl DockerApp {
 
 impl eframe::App for DockerApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if self.logs_rx.is_some() || !self.containers.is_empty() {
-            ctx.request_repaint_after(Duration::from_millis(200));
-        }
-        while let Ok(event) = self.rx.try_recv() {
-            let (details, state) = match event {
-                DockerEvents::StartContainer(details) => (details, "running"),
-                DockerEvents::StopContainer(details) => (details, "exited"),
-                DockerEvents::OtherEvent => continue,
-            };
-            if let Some(container) = self
-                .containers
-                .iter_mut()
-                .find(|c| c.id == details.container_id)
-            {
-                container.state = state.to_string();
-                if self.selected_container.as_ref() == Some(&details.container_id) {
-                    if state == "running" {
-                        self.open_logs();
-                    } else {
-                        self.retry_logs_at = None;
-                    }
-                }
-            }
-        }
+        ctx.request_repaint_after(Duration::from_millis(200));
+        self.update_container_states();
         egui::TopBottomPanel::top("header")
             .frame(panel_frame(PANEL))
             .show(ctx, |ui| self.header(ui));
