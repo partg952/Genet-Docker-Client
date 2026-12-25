@@ -1,36 +1,37 @@
-# 🐾 Genet — A Lightweight Docker Desktop Built in Rust
+# 🐾 Genet — A Lightweight Docker Client Built in Rust
 
-Genet is a native, low-latency Docker client written in Rust. It talks directly to `dockerd` over Unix sockets and renders a live-updating desktop UI with `egui`.
+Genet is a native desktop client for Docker Engine. Search containers, start or stop them, and watch logs and resource usage side by side. Genet uses Rust and `egui` and connects directly to Docker over a Unix socket.
 
-It is not a wrapper around `docker ps`.
-It is a small Docker Engine client with live container state, container controls, and continuous log streaming.
+![Genet showing a searchable container list, live logs, and resource usage for a running container](assets/screenshots/genet-overview.png)
 
-<img width="1919" height="1016" alt="Genet showing live container logs in the central panel" src="assets/screenshots/genet-logs.png" />
+*Preview with sample containers, logs, and statistics.*
 
----
+## Quick start
 
-## Current Features
+You’ll need a Linux desktop, a recent stable Rust toolchain with Cargo, and a running Docker Engine. Your user account needs access to `/var/run/docker.sock`.
 
-- Searchable container list grouped by state
-- Real-time container start/stop updates from Docker's `/events` stream
-- Start and stop controls for containers
-- Container detail panel with image, state, ID, and command
-- Live CPU, memory, network, disk I/O, and PID statistics for the selected running container
-- Continuous container logs with Follow, Copy logs, and Clear controls
-- Direct Docker Engine communication over `/var/run/docker.sock`
-- Channel-based background work with no shared mutable UI state
+```sh
+git clone https://github.com/partg952/Genet-Docker-Client.git
+cd Genet-Docker-Client
+cargo run --locked
+```
 
----
+If Genet can’t load containers, check that Docker is running and that your account can access the socket. Genet uses this fixed path even when the Docker CLI points to a different context. Click **Refresh** after restoring access.
 
-## User Interface
+Run the parser tests with `cargo test --locked`. They use sample responses and run without a Docker daemon.
 
-Genet uses a three-panel layout.
+## Using Genet
 
-- Search by container name, image, or ID prefix on the left.
-- View live logs in the center. Turn on **Follow** to jump to the latest line.
-- Use **Details** to show or hide the right panel with container information, actions, and live stats.
+- **Containers** groups containers by state. Search by name, image, or ID prefix. Docker events update the list when containers start or stop.
+- **Logs** shows stdout and stderr. Scroll up to pause automatic scrolling, then turn on **Follow** to jump back to the newest line. **Copy logs** copies the lines in memory.
+- **Details** shows the image, command, state, and short ID. Use **Copy ID** for the full ID. The panel also contains the **Start** and **Stop** controls.
+- **Live stats** appears in Details for a running container. It shows CPU usage, memory usage and limit, cumulative network traffic and disk I/O, and PID count.
 
-Selecting a container loads its last 200 log lines from Docker and follows new output. Genet keeps up to 1,000 lines in memory. **Clear** empties the current view. Docker retains its history, so recent lines can reappear after a reconnect or restart.
+### Log history
+
+Selecting a container loads its last 200 log lines from Docker and follows new output. Genet keeps up to 1,000 lines in memory. **Clear** empties the current view while new output continues to arrive.
+
+Docker retains its history. Selecting the container again, reconnecting, or restarting it can bring back lines from earlier runs of the same container.
 
 ---
 
