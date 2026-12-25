@@ -6,9 +6,20 @@ Genet is a native desktop client for Docker Engine. Search containers, start or 
 
 *Preview with sample containers, logs, and statistics.*
 
+## Download
+
+Genet needs a Linux desktop, a running Docker Engine, and access to `/var/run/docker.sock`.
+
+Download [Genet v0.1.0 for Linux x86-64](https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz) and run these commands in the download directory.
+
+```sh
+tar -xzf genet-v0.1.0-linux-x86_64.tar.gz
+./genet
+```
+
 ## Quick start
 
-You’ll need a Linux desktop, a recent stable Rust toolchain with Cargo, and a running Docker Engine. Your user account needs access to `/var/run/docker.sock`.
+To build from source, install a recent stable Rust toolchain with Cargo.
 
 ```sh
 git clone https://github.com/partg952/Genet-Docker-Client.git
