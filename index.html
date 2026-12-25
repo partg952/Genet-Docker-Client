@@ -7,6 +7,7 @@
 <meta name="description" content="A Docker client for the desktop, written in Rust, that talks to the Docker socket directly: one native binary, no CLI underneath it and no daemon of its own.">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#08090a">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://partg952.github.io/Genet-Docker-Client/">
@@ -32,15 +33,8 @@
   --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
-html[data-theme=light]{
-  --bg:#fbfbfa;--elev:#ffffff;--ink:#16171a;--muted:#63676d;--dim:#8a8f96;
-  --border:rgba(0,0,0,.09);--border-strong:rgba(0,0,0,.16);
-  --accent:#d15f1d;--accent-ink:#ffffff;--accent-soft:rgba(226,115,45,.10);
-  --glow:rgba(226,115,45,.13);--sheen:rgba(0,0,0,.012);
-}
 *{margin:0;padding:0;box-sizing:border-box}
 html{color-scheme:dark}
-html[data-theme=light]{color-scheme:light}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;letter-spacing:-.011em;overflow-x:hidden}
 .wrap{max-width:1120px;margin:0 auto;padding:0 5vw}
 a{color:inherit;text-decoration:none}
@@ -49,17 +43,14 @@ a{color:inherit;text-decoration:none}
 .nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px}
 .brand{display:flex;align-items:center;gap:.6em;font-size:.94rem;font-weight:560;letter-spacing:-.015em}
-.brand img{width:22px;height:22px;border-radius:5px}
+.brand img{width:24px;height:24px;display:block}
 .nav nav{display:flex;gap:1.6em;font-size:.9rem;color:var(--muted)}
 .nav nav a:hover{color:var(--ink)}
-#tt{position:fixed;bottom:1.2em;right:1.4em;z-index:30;background:var(--elev);border:1px solid var(--border);font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:7px;padding:.55em .8em}
-#tt:hover{border-color:var(--border-strong);color:var(--ink)}
 
 /* hero */
 .hero{position:relative;padding:7.5em 0 4em;text-align:center;isolation:isolate}
 .glow{position:absolute;left:50%;top:-170px;width:min(1420px,175vw);height:840px;transform:translateX(-50%);z-index:-1;pointer-events:none;filter:blur(44px);
   background:radial-gradient(58% 40% at 50% 26%, rgba(226,115,45,.21), rgba(226,115,45,.065) 42%, rgba(226,115,45,.015) 64%, transparent 82%)}
-html[data-theme=light] .glow{background:radial-gradient(58% 40% at 50% 26%, rgba(226,115,45,.18), rgba(226,115,45,.055) 42%, rgba(226,115,45,.014) 64%, transparent 82%)}
 .pill{display:inline-flex;align-items:center;gap:.5em;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.45em .85em;margin-bottom:1.6em}
 .pill i{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}
 h1{font-size:clamp(3.1rem,7.4vw,4.9rem);line-height:.98;letter-spacing:-.045em;font-weight:600;margin-bottom:.5em}
@@ -138,7 +129,7 @@ footer{margin-top:6.5em;border-top:1px solid var(--border);padding:1.6em 0 2.2em
   .cmd code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10.5px;line-height:1.75;padding:.85em 1em}
 }
 </style>
-<script>(function(){var d=document.documentElement;d.className+=' js';if(localStorage.getItem('theme')==='light')d.setAttribute('data-theme','light');addEventListener('DOMContentLoaded',function(){var b=document.createElement('button');b.id='tt';function s(){b.textContent=d.getAttribute('data-theme')==='light'?'dark':'light'}s();b.onclick=function(){if(d.getAttribute('data-theme')==='light'){d.removeAttribute('data-theme');localStorage.setItem('theme','dark')}else{d.setAttribute('data-theme','light');localStorage.setItem('theme','light')}s()};document.body.appendChild(b)})})()</script>
+<script>document.documentElement.className+=' js'</script>
 </head>
 <body>
 
