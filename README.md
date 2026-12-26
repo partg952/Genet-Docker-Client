@@ -10,12 +10,23 @@ Genet is a native desktop client for Docker Engine. Search containers, start or 
 
 Genet needs a Linux or macOS desktop, a running Docker Engine, and access to its Unix socket.
 
-Download [Genet v0.1.0 for Linux x86-64](https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz) and run these commands in the download directory.
+The [v0.1.0 release](https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.0) carries an archive per platform: `genet-v0.1.0-linux-x86_64.tar.gz` for Linux x86-64, and `genet-v0.1.0-macos-arm64.tar.gz` or `genet-v0.1.0-macos-x86_64.tar.gz` for macOS on Apple silicon or Intel.
+
+One line installs the right archive for your machine, unpacks it into `~/.local/bin` and starts it.
+
+Linux x86-64:
 
 ```sh
-tar -xzf genet-v0.1.0-linux-x86_64.tar.gz
-./genet
+mkdir -p ~/.local/bin && curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin && genet
 ```
+
+macOS, Apple silicon or Intel. `uname -m` prints `arm64` on Apple silicon and `x86_64` on Intel, which are the two macOS archive names, so one line covers both:
+
+```sh
+mkdir -p ~/.local/bin && curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-$(uname -m).tar.gz | tar -xz -C ~/.local/bin && genet
+```
+
+curl does not set the quarantine flag, so Gatekeeper does not stop it. A download through a browser would: the archives are not notarised, so that route needs right-click then **Open**.
 
 ## Quick start
 
