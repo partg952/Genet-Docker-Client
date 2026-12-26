@@ -8,7 +8,7 @@ Genet is a native desktop client for Docker Engine. Search containers, start or 
 
 ## Download
 
-Genet needs a Linux desktop, a running Docker Engine, and access to `/var/run/docker.sock`.
+Genet needs a Linux or macOS desktop, a running Docker Engine, and access to its Unix socket.
 
 Download [Genet v0.1.0 for Linux x86-64](https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz) and run these commands in the download directory.
 
@@ -27,7 +27,7 @@ cd Genet-Docker-Client
 cargo run --locked
 ```
 
-If Genet can’t load containers, check that Docker is running and that your account can access the socket. Genet uses this fixed path even when the Docker CLI points to a different context. Click **Refresh** after restoring access.
+If Genet can’t load containers, check that Docker is running and that your account can access the socket. Genet looks for the socket in this order: `DOCKER_HOST` when it names a `unix://` path, then `~/.docker/run/docker.sock` when that file exists, then `/var/run/docker.sock`. On macOS that second path is Docker Desktop’s own socket, so it works as soon as Docker Desktop is running. If you would rather keep the classic path, turn on **Settings → Advanced → Allow the default Docker socket to be used** in Docker Desktop, which creates the `/var/run/docker.sock` symlink. Click **Refresh** after restoring access.
 
 Run the parser tests with `cargo test --locked`. They use sample responses and run without a Docker daemon.
 
