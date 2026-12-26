@@ -66,6 +66,8 @@ h1{font-size:clamp(3.1rem,7.4vw,4.9rem);line-height:.98;letter-spacing:-.045em;f
 .hero-meta a{color:var(--muted);border-bottom:1px solid var(--border-strong)}
 .hero-meta a:hover{color:var(--ink);border-bottom-color:var(--muted)}
 .cmdwrap{margin:1.5em auto 0;max-width:100%}
+.cmdwrap+.cmdwrap{margin-top:1.15em}
+.cmdlabel{display:block;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 .55em;text-align:left}
 .cmd{margin:0;max-width:100%}
 .cmd code{display:block;font:12px/1.85 var(--mono);color:var(--muted);background:var(--sheen);border:1px solid var(--border);border-radius:8px;padding:.9em 1.15em;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
 .copy{display:block;margin:.6em 0 0 auto;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:none;border:1px solid var(--border);color:var(--dim);border-radius:7px;padding:.65em .85em;cursor:pointer;transition:color .18s,border-color .18s}
@@ -153,13 +155,19 @@ footer{margin-top:6.5em;border-top:1px solid var(--border);padding:1.6em 0 2.2em
     <h1>Genet</h1>
     <p class="sub">A Docker client for the desktop, written in Rust, that talks to the Docker socket directly: one native binary, no CLI underneath it and no daemon of its own.</p>
     <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz">Download v0.1.0</a>
+      <a class="btn btn-primary" href="https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.0">Download v0.1.0</a>
       <a class="btn btn-ghost" href="docs/">Docs</a>
     </div>
-    <p class="hero-meta">Linux x86-64 &middot; 7.9&nbsp;MB archive &middot; <a href="https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.0">release notes</a></p>
+    <p class="hero-meta">Linux x86-64 &middot; macOS Apple silicon and Intel &middot; <a href="https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.0">release notes</a></p>
     <div class="cmdwrap">
+      <span class="cmdlabel">Linux x86-64</span>
       <pre class="cmd"><code id="install-cmd" data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet">mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
       <button type="button" class="copy" id="copy-btn">Copy</button>
+    </div>
+    <div class="cmdwrap">
+      <span class="cmdlabel">macOS Apple silicon or Intel</span>
+      <pre class="cmd"><code id="install-mac" data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-$(uname -m).tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet">mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-$(uname -m).tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
+      <button type="button" class="copy" id="copy-btn-mac">Copy</button>
     </div>
   </div>
 </section>
@@ -244,7 +252,8 @@ footer{margin-top:6.5em;border-top:1px solid var(--border);padding:1.6em 0 2.2em
 
 <script>
 (function(){
-  var b=document.getElementById('copy-btn'),c=document.getElementById('install-cmd');
+  document.querySelectorAll('.cmdwrap').forEach(function(w){
+  var b=w.querySelector('.copy'),c=w.querySelector('code[data-cmd]');
   if(b&&c){b.addEventListener('click',function(){
     var text=c.getAttribute('data-cmd'),label=b.textContent;
     function done(t){b.textContent=t;b.classList.add('done');setTimeout(function(){b.textContent=label;b.classList.remove('done')},1800)}
@@ -254,7 +263,7 @@ footer{margin-top:6.5em;border-top:1px solid var(--border);padding:1.6em 0 2.2em
       document.body.removeChild(ta);done(ok?'Copied':'Select, then copy');
     }
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done('Copied')},fallback)}else{fallback()}
-  })}
+  })});
 
   var els=document.querySelectorAll('.reveal');
   if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){
