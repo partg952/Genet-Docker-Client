@@ -65,13 +65,19 @@ h1{font-size:clamp(3.1rem,7.4vw,4.9rem);line-height:.98;letter-spacing:-.045em;f
 .hero-meta{margin-top:1.15em;font:11.5px var(--mono);letter-spacing:.04em;color:var(--dim);text-align:center}
 .hero-meta a{color:var(--muted);border-bottom:1px solid var(--border-strong)}
 .hero-meta a:hover{color:var(--ink);border-bottom-color:var(--muted)}
-.cmdwrap{margin:1.5em auto 0;max-width:100%}
-.cmdwrap+.cmdwrap{margin-top:1.15em}
-.cmdlabel{display:block;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 .55em;text-align:left}
 .cmd{margin:0;max-width:100%}
 .cmd code{display:block;font:12px/1.85 var(--mono);color:var(--muted);background:var(--sheen);border:1px solid var(--border);border-radius:8px;padding:.9em 1.15em;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
 .copy{display:block;margin:.6em 0 0 auto;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;background:none;border:1px solid var(--border);color:var(--dim);border-radius:7px;padding:.65em .85em;cursor:pointer;transition:color .18s,border-color .18s}
 .copy:hover,.copy.done{border-color:var(--accent);color:var(--accent)}
+
+/* install tabs */
+.install{margin:1.5em auto 0;max-width:100%;text-align:left}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--sheen);margin:0 0 .6em}
+.tab{appearance:none;-webkit-appearance:none;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:none;border:0;border-radius:6px;padding:.62em .35em;cursor:pointer;white-space:nowrap;text-align:center;transition:background .18s,color .18s}
+.tab:hover{color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--elev);color:var(--ink);box-shadow:inset 0 0 0 1px var(--border-strong)}
+.tab:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+.tabpanel[hidden]{display:none}
 
 /* screenshot */
 .shot{padding:1em 0 0;position:relative}
@@ -131,6 +137,7 @@ footer{margin-top:6.5em;border-top:1px solid var(--border);padding:1.6em 0 2.2em
   .nav nav{gap:1.1em}
   .cmd{width:100%}
   .cmd code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10.5px;line-height:1.75;padding:.85em 1em}
+  .tab{font-size:9.5px;letter-spacing:.03em;padding:.62em .2em}
 }
 </style>
 <script>document.documentElement.className+=' js'</script>
@@ -160,15 +167,16 @@ footer{margin-top:6.5em;border-top:1px solid var(--border);padding:1.6em 0 2.2em
       <a class="btn btn-ghost" href="docs/">Docs</a>
     </div>
     <p class="hero-meta">Linux x86-64 &middot; macOS Apple silicon and Intel &middot; <a href="https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.0">release notes</a></p>
-    <div class="cmdwrap">
-      <span class="cmdlabel">Linux x86-64</span>
-      <pre class="cmd"><code id="install-cmd" data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet">mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
+    <div class="install">
+      <div class="tabs" role="tablist" aria-label="Platform">
+        <button type="button" class="tab" role="tab" id="tab-linux" aria-controls="install-linux" aria-selected="true" tabindex="0" data-tab="linux">Linux x86-64</button>
+        <button type="button" class="tab" role="tab" id="tab-mac-arm" aria-controls="install-mac-arm" aria-selected="false" tabindex="-1" data-tab="mac-arm">macOS arm64</button>
+        <button type="button" class="tab" role="tab" id="tab-mac-intel" aria-controls="install-mac-intel" aria-selected="false" tabindex="-1" data-tab="mac-intel">macOS x86-64</button>
+      </div>
+      <pre class="cmd tabpanel" id="install-linux" role="tabpanel" aria-labelledby="tab-linux" data-tab="linux"><code data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet">mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
+      <pre class="cmd tabpanel" id="install-mac-arm" role="tabpanel" aria-labelledby="tab-mac-arm" data-tab="mac-arm" hidden><code data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-arm64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet">mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-arm64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
+      <pre class="cmd tabpanel" id="install-mac-intel" role="tabpanel" aria-labelledby="tab-mac-intel" data-tab="mac-intel" hidden><code data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet">mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
       <button type="button" class="copy" id="copy-btn">Copy</button>
-    </div>
-    <div class="cmdwrap">
-      <span class="cmdlabel">macOS Apple silicon or Intel</span>
-      <pre class="cmd"><code id="install-mac" data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-$(uname -m).tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet">mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-$(uname -m).tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
-      <button type="button" class="copy" id="copy-btn-mac">Copy</button>
     </div>
   </div>
 </section>
@@ -253,18 +261,67 @@ footer{margin-top:6.5em;border-top:1px solid var(--border);padding:1.6em 0 2.2em
 
 <script>
 (function(){
-  document.querySelectorAll('.cmdwrap').forEach(function(w){
-  var b=w.querySelector('.copy'),c=w.querySelector('code[data-cmd]');
-  if(b&&c){b.addEventListener('click',function(){
-    var text=c.getAttribute('data-cmd'),label=b.textContent;
-    function done(t){b.textContent=t;b.classList.add('done');setTimeout(function(){b.textContent=label;b.classList.remove('done')},1800)}
-    function fallback(){
-      var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='absolute';ta.style.left='-9999px';
-      document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
-      document.body.removeChild(ta);done(ok?'Copied':'Select, then copy');
-    }
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done('Copied')},fallback)}else{fallback()}
-  })}});
+  var tabs=[].slice.call(document.querySelectorAll('.tabs .tab')),
+      panels=[].slice.call(document.querySelectorAll('.tabpanel')),
+      copy=document.querySelector('.install .copy'),
+      timer=null;
+
+  function resetCopy(){if(timer)clearTimeout(timer);timer=null;if(copy){copy.textContent='Copy';copy.classList.remove('done')}}
+  function active(){for(var i=0;i<panels.length;i++){if(!panels[i].hidden)return panels[i]}return panels[0]}
+  function select(key,move){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-tab')===key;
+      t.setAttribute('aria-selected',on?'true':'false');
+      t.tabIndex=on?0:-1;
+      if(on&&move)t.focus();
+    });
+    panels.forEach(function(p){p.hidden=p.getAttribute('data-tab')!==key});
+    resetCopy();
+  }
+
+  if(copy){
+    copy.addEventListener('click',function(){
+      var p=active(),c=p&&p.querySelector('code[data-cmd]');
+      if(!c)return;
+      var text=c.getAttribute('data-cmd');
+      function done(t){copy.textContent=t;copy.classList.add('done');if(timer)clearTimeout(timer);timer=setTimeout(resetCopy,1800)}
+      function fallback(){
+        var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='absolute';ta.style.left='-9999px';
+        document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+        document.body.removeChild(ta);done(ok?'Copied':'Select, then copy');
+      }
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done('Copied')},fallback)}else{fallback()}
+    });
+  }
+
+  function platform(){
+    var ua=navigator.userAgent||'',
+        plat=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+    if(/android/i.test(ua))return 'linux';
+    if(/mac/i.test(plat)||/mac os x/i.test(ua))return 'mac-arm';
+    if(/linux|x11/i.test(plat)||/linux|x11/i.test(ua))return 'linux';
+    return 'linux';
+  }
+
+  var picked=false,base=platform();
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){picked=true;select(t.getAttribute('data-tab'),false)});
+    t.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+      if(!d)return;
+      e.preventDefault();
+      var n=tabs[(i+d+tabs.length)%tabs.length];
+      picked=true;select(n.getAttribute('data-tab'),true);
+    });
+  });
+  select(base,false);
+  if(base==='mac-arm'&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){
+    navigator.userAgentData.getHighEntropyValues(['architecture']).then(function(v){
+      if(picked)return;
+      var a=(v&&v.architecture)||'';
+      if(/arm/i.test(a))select('mac-arm',false);else if(/x86/i.test(a))select('mac-intel',false);
+    }).catch(function(){});
+  }
 
   var els=document.querySelectorAll('.reveal');
   if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){
