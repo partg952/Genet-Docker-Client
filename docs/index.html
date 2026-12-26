@@ -119,13 +119,19 @@ footer a:hover{color:var(--ink)}
 
 <h2 id="install">Install</h2>
 
-<p>There is a Linux build attached to the first release, and the source builds wherever the Rust toolchain and Docker do.</p>
+<p>There are Linux and macOS builds attached to the first release, and the source builds wherever the Rust toolchain and Docker do.</p>
 
 <h3>Download the release</h3>
 
 <p>One line fetches the v0.1.0 archive for Linux x86-64, unpacks it into <code>~/.local/bin</code> and starts it. The archive is 7.9&nbsp;MB and holds a single 18&nbsp;MB binary, built on Fedora 44.</p>
 
 <pre><code>mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
+
+<p>On a Mac the same line takes the macOS archive. <code>uname -m</code> is <code>arm64</code> on Apple silicon and <code>x86_64</code> on Intel, which are the two macOS archive names, so one line covers both:</p>
+
+<pre><code>mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-$(uname -m).tar.gz | tar -xz -C ~/.local/bin &amp;&amp; genet</code></pre>
+
+<p>curl does not set the quarantine flag, so Gatekeeper does not stop it. A download through a browser would: the archives are not notarised, so that route needs right-click then <em>Open</em>.</p>
 
 <p>That leaves <code>genet</code> in <code>~/.local/bin</code>, which most desktop distributions already put on <code>PATH</code>. If the last step says <code>genet: command not found</code>, open a new terminal or add that directory to your <code>PATH</code>.</p>
 
@@ -137,8 +143,8 @@ footer a:hover{color:var(--ink)}
 <ul>
 <li>A Rust toolchain that supports edition 2024, which means Rust 1.85 or newer. Only needed for a source build.</li>
 <li>A running Docker Engine.</li>
-<li>Permission to open <code>/var/run/docker.sock</code>. On Linux that usually means your user is in the <code>docker</code> group.</li>
-<li>Linux. The client opens a Unix socket through <code>std::os::unix::net::UnixStream</code>, so there is no Windows build. Windows named pipes are on the roadmap.</li>
+<li>Access to the Docker socket. Genet tries <code>DOCKER_HOST</code> when it names a <code>unix://</code> path, then <code>~/.docker/run/docker.sock</code> when that file exists, then <code>/var/run/docker.sock</code>. On Linux the last one is the usual case and your user needs to be in the <code>docker</code> group; on macOS the second is Docker Desktop's own socket, and <strong>Settings &rarr; Advanced &rarr; Allow the default Docker socket to be used</strong> creates the <code>/var/run/docker.sock</code> symlink instead.</li>
+<li>Linux or macOS. The client opens a Unix socket through <code>std::os::unix::net::UnixStream</code>, so there is no Windows build. Windows named pipes are on the roadmap.</li>
 </ul>
 
 <h3>Build from source</h3>
@@ -280,22 +286,22 @@ let mut payload = reader.by_ref().take(length);</code></pre>
 <tr><td>src/core/logs.rs</td><td>159 lines. The log stream, format detection, frame reading, line splitting, and three tests.</td></tr>
 <tr><td>src/core/stats.rs</td><td>152 lines. Stats samples to CPU, memory, network, disk and PIDs, and three tests.</td></tr>
 <tr><td>src/core/requests.rs</td><td>103 lines. The request strings, the one-shot calls with their reply check, the stats thread, and one test.</td></tr>
-<tr><td>src/core/connection.rs</td><td>54 lines. UnixStream connect, write, read, and the response header reader that checks for a 200.</td></tr>
+<tr><td>src/core/connection.rs</td><td>104 lines. Where the socket path comes from, UnixStream connect, write, read, the response header reader that checks for a 200, and one test.</td></tr>
 <tr><td>src/core/parser.rs</td><td>38 lines. serde structs, header stripping, JSON array parsing.</td></tr>
 <tr><td>src/main.rs</td><td>24 lines. Window options, icon, then <code>watch_events()</code>.</td></tr>
 <tr><td>src/core/events.rs</td><td>110 lines. Event JSON to the <code>DockerEvents</code> enum, the reconnecting events thread, and two tests.</td></tr>
-<tr><td>src/core/long_connection.rs</td><td>13 lines. The <code>/events</code> socket and its request string.</td></tr>
+<tr><td>src/core/long_connection.rs</td><td>16 lines. The <code>/events</code> socket and its request string.</td></tr>
 <tr><td>src/core/mod.rs</td><td>7 lines. Module list.</td></tr>
 </table>
 
-<p>1,400 lines of Rust in total. Dependencies: <code>eframe</code> and <code>egui_extras</code> 0.33.3, <code>serde</code>, <code>serde_json</code>, <code>struct_iterable</code> for the derive that walks struct fields, and <code>reqwest</code>, which is declared but not used.</p>
+<p>1,450 lines of Rust in total. Dependencies: <code>eframe</code> and <code>egui_extras</code> 0.33.3, <code>serde</code>, <code>serde_json</code>, <code>struct_iterable</code> for the derive that walks struct fields, and <code>reqwest</code>, which is declared but not used.</p>
 
 <h2 id="status">Status</h2>
 
-<p>v0.1.0, released on 26 December 2026. The tag <code>v0.1.0</code> points at the head of <code>master</code>, and the Linux archive is built from it.</p>
+<p>v0.1.0, released on 26 December 2026. The tag <code>v0.1.0</code> is the commit the three archives are built from; <code>master</code> has moved on since, with the socket resolution change and the workflow that builds the macOS binaries.</p>
 
 <h3>Tests</h3>
-<p>Nine unit tests, none of which need a Docker daemon: three in <code>logs.rs</code> for raw output, split frames and truncated responses, three in <code>stats.rs</code> for the CPU maths, missing counters and multiple samples in one stream, two in <code>events.rs</code> for current and legacy event JSON and for ignoring unrelated lines, and one in <code>requests.rs</code> for the 204 and 304 replies and Docker's error message.</p>
+<p>Ten unit tests, none of which need a Docker daemon: one in <code>connection.rs</code> for reading a unix socket path out of <code>DOCKER_HOST</code>, three in <code>logs.rs</code> for raw output, split frames and truncated responses, three in <code>stats.rs</code> for the CPU maths, missing counters and multiple samples in one stream, two in <code>events.rs</code> for current and legacy event JSON and for ignoring unrelated lines, and one in <code>requests.rs</code> for the 204 and 304 replies and Docker's error message.</p>
 
 <h3>Not implemented yet</h3>
 <ul>
