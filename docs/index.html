@@ -129,11 +129,26 @@ footer a:hover{color:var(--ink)}
 
 <h2 id="install">Install</h2>
 
-<p>There are Linux and macOS builds attached to the first release, and the source builds wherever the Rust toolchain and Docker do.</p>
+<p>The v0.1.0 release has Linux and macOS archives. The recommended route is to build and install from source, which needs Rust and Cargo.</p>
 
-<h3>Download the release</h3>
+<h3>Recommended: install from source with install.sh</h3>
 
-<p>One line fetches the v0.1.0 archive for your platform, unpacks it into <code>~/.local/bin</code> and starts it. The Linux archive is 7.9&nbsp;MB and holds a single 18&nbsp;MB binary, built on Fedora 44; the macOS archives are about 5.2&nbsp;MB each. There is no Linux arm64 archive, so on an ARM Linux machine build from source.</p>
+<p>Install a recent stable Rust toolchain with Cargo. On macOS, install the Xcode Command Line Tools as well. Clone the repository, then run the installer:</p>
+
+<pre><code>git clone https://github.com/partg952/Genet-Docker-Client.git
+cd Genet-Docker-Client
+./install.sh</code></pre>
+
+<ul>
+<li><strong>Linux</strong> &mdash; search for <em>Genet</em> in your application menu. The installer registers a <code>.desktop</code> entry and installs the icon and executable under <code>$XDG_DATA_HOME</code> or <code>~/.local/share</code>.</li>
+<li><strong>macOS</strong> &mdash; open <strong>Genet.app</strong> in your user Applications folder (<code>~/Applications</code>) in Finder. The installer builds and signs the app locally.</li>
+</ul>
+
+<p>Run <code>./install.sh</code> again from the checkout after updating the source.</p>
+
+<h3>Prebuilt archives (no Rust required)</h3>
+
+<p>For a machine without Rust, one line fetches the v0.1.0 archive for your platform, unpacks it into <code>~/.local/bin</code> and starts it. The Linux x86-64 archive is 7.9&nbsp;MB and holds a single 18&nbsp;MB binary, built on Fedora 44; the macOS archives are about 5.2&nbsp;MB each. There is no Linux arm64 archive, so on an ARM Linux machine use the source install above.</p>
 <div class="install">
   <div class="tabs" role="tablist" aria-label="Platform">
     <button type="button" class="tab" role="tab" id="tab-linux" aria-controls="install-linux" aria-selected="true" tabindex="0" data-tab="linux">Linux x86-64</button>
@@ -154,20 +169,7 @@ footer a:hover{color:var(--ink)}
 
 <p class="note">The binary is dynamically linked and asks for <code>GLIBC_2.43</code>, the version in Fedora 44, so it runs on distributions at least that new. On an older system the loader stops it with a <code>GLIBC_2.43 not found</code> error; build from source there instead.</p>
 
-<h3>Install as a desktop app</h3>
 
-<p>Install a recent stable Rust toolchain with Cargo, and on macOS the Xcode Command Line Tools as well. Then build and install Genet for your account:</p>
-
-<pre><code>git clone https://github.com/partg952/Genet-Docker-Client.git
-cd Genet-Docker-Client
-./install.sh</code></pre>
-
-<ul>
-<li><strong>Linux</strong> &mdash; search for <em>Genet</em> in your application menu. The installer registers a <code>.desktop</code> entry and installs the icon and executable under <code>$XDG_DATA_HOME</code> or <code>~/.local/share</code>.</li>
-<li><strong>macOS</strong> &mdash; open <strong>Genet.app</strong> in your user Applications folder (<code>~/Applications</code>) in Finder. The installer builds and signs the app locally.</li>
-</ul>
-
-<p>Run the installer again after updating the source. The v0.1.0 archives contain standalone executables.</p>
 
 <h3>Requirements</h3>
 <ul>
@@ -197,9 +199,11 @@ cargo build --release --locked</code></pre>
 
 <h2 id="run">Run</h2>
 
-<p>After the install line above, the binary is at <code>~/.local/bin/genet</code>:</p>
+<p>If you used the prebuilt archive, the binary is at <code>~/.local/bin/genet</code>:</p>
 
 <pre><code>~/.local/bin/genet</code></pre>
+
+<p>If you used <code>./install.sh</code>, open Genet from the application menu on Linux or from <code>~/Applications/Genet.app</code> in Finder on macOS.</p>
 
 <p>From a source checkout, run it through cargo or straight from the build directory:</p>
 
@@ -349,7 +353,7 @@ let mut payload = reader.by_ref().take(length);</code></pre>
 <li>Filtering inside the log panel.</li>
 </ul>
 
-<p>There is still no license file. CI is a <code>.braceletci.yml</code> that runs <code>cargo build</code> in a <code>rust:latest</code> image, plus a GitHub Actions workflow that builds both macOS archives on a release.</p>
+<p>There is still no license file. BraceletCI runs <code>cargo build</code> in a <code>rust:latest</code> image. GitHub Actions checks the Linux <code>install.sh</code> flow on pushes and pull requests to <code>master</code>, and builds the macOS archives when a release is published or manually dispatched.</p>
 
 <footer>
   <span>Genet &middot; v0.1.0</span>
