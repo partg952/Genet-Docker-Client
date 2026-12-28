@@ -72,6 +72,8 @@ h1{font-size:clamp(3.1rem,7.4vw,4.9rem);line-height:.98;letter-spacing:-.045em;f
 
 /* install tabs */
 .install{margin:1.5em auto 0;max-width:100%;text-align:left}
+.install-label{font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 .55em}
+.install .prebuilt-label{margin:1.1em 0 .55em}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--sheen);margin:0 0 .6em}
 .tab{appearance:none;-webkit-appearance:none;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:none;border:0;border-radius:6px;padding:.62em .35em;cursor:pointer;white-space:nowrap;text-align:center;transition:background .18s,color .18s}
 .tab:hover{color:var(--muted)}
@@ -168,6 +170,11 @@ footer{margin-top:6.5em;border-top:1px solid var(--border);padding:1.6em 0 2.2em
     </div>
     <p class="hero-meta">Linux x86-64 &middot; macOS Apple silicon and Intel &middot; <a href="https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.0">release notes</a></p>
     <div class="install">
+      <p class="install-label">Recommended: install with install.sh (requires Rust and Cargo; macOS also needs Xcode tools)</p>
+      <pre class="cmd"><code>git clone https://github.com/partg952/Genet-Docker-Client.git
+cd Genet-Docker-Client
+./install.sh</code></pre>
+      <p class="install-label prebuilt-label">Prebuilt archives (no Rust required)</p>
       <div class="tabs" role="tablist" aria-label="Platform">
         <button type="button" class="tab" role="tab" id="tab-linux" aria-controls="install-linux" aria-selected="true" tabindex="0" data-tab="linux">Linux x86-64</button>
         <button type="button" class="tab" role="tab" id="tab-mac-arm" aria-controls="install-mac-arm" aria-selected="false" tabindex="-1" data-tab="mac-arm">Apple Silicon</button>
