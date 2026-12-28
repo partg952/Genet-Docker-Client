@@ -6,11 +6,30 @@ Genet is a native desktop client for Docker Engine on Linux and macOS. Search co
 
 *Preview with sample containers, logs, and statistics.*
 
-## Download
+## Install
 
 Genet needs a Linux or macOS desktop, a running Docker Engine, and access to its Unix socket.
 
-The [v0.1.0 release](https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.0) carries an archive per platform: `genet-v0.1.0-linux-x86_64.tar.gz` for Linux x86-64, and `genet-v0.1.0-macos-arm64.tar.gz` or `genet-v0.1.0-macos-x86_64.tar.gz` for macOS on Apple silicon or Intel.
+### Recommended: install from source with install.sh
+
+Install a recent stable Rust toolchain with Cargo. On macOS, install the Xcode Command Line Tools as well. Clone the repository, then run the installer:
+
+```sh
+git clone https://github.com/partg952/Genet-Docker-Client.git
+cd Genet-Docker-Client
+./install.sh
+```
+
+The installer builds the release binary and sets Genet up for your account.
+
+- **Linux** — Search for **Genet** in your application menu. The installer registers a `.desktop` entry and installs the icon and executable under `$XDG_DATA_HOME` or `~/.local/share`.
+- **macOS** — Open **Genet.app** in your user Applications folder (`~/Applications`) in Finder. The installer builds and signs the app locally.
+
+Run `./install.sh` again from the checkout after updating the source.
+
+### Prebuilt archives (no Rust required)
+
+If you don't have a Rust toolchain, use a prebuilt archive from the [v0.1.0 release](https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.0). It carries an archive per platform: `genet-v0.1.0-linux-x86_64.tar.gz` for Linux x86-64, and `genet-v0.1.0-macos-arm64.tar.gz` or `genet-v0.1.0-macos-x86_64.tar.gz` for macOS on Apple silicon or Intel. The archives contain standalone executables.
 
 One line installs the right archive for your machine, unpacks it into `~/.local/bin` and starts it.
 
@@ -27,21 +46,6 @@ mkdir -p ~/.local/bin && curl -L https://github.com/partg952/Genet-Docker-Client
 ```
 
 curl does not set the quarantine flag, so Gatekeeper does not stop it. A download through a browser would: the archives are not notarised, so that route needs right-click then **Open**.
-
-## Install as a desktop app
-
-Install a recent stable Rust toolchain with Cargo. On macOS, install the Xcode Command Line Tools as well. Build and install Genet for your account with these commands.
-
-```sh
-git clone https://github.com/partg952/Genet-Docker-Client.git
-cd Genet-Docker-Client
-./install.sh
-```
-
-- **Linux** — Search for **Genet** in your application menu. The installer registers a `.desktop` entry and installs the icon and executable under `$XDG_DATA_HOME` or `~/.local/share`.
-- **macOS** — Open **Genet.app** in your user Applications folder (`~/Applications`) in Finder. The installer builds and signs the app locally.
-
-Run the installer again after updating the source. The v0.1.0 archives contain standalone executables.
 
 ## Running from source
 
