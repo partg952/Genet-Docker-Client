@@ -1,6 +1,6 @@
 # 🐾 Genet — A Lightweight Docker Client Built in Rust
 
-Genet is a native desktop client for Docker Engine. Search containers, start or stop them, and watch logs and resource usage side by side. Genet uses Rust and `egui` and connects directly to Docker over a Unix socket.
+Genet is a native desktop client for Docker Engine on Linux and macOS. Search containers, start or stop them, and watch logs and resource usage side by side. Genet uses Rust and `egui` and connects directly to Docker over a Unix socket.
 
 ![Genet showing a searchable container list, live logs, and resource usage for a running container](assets/screenshots/genet-overview.png)
 
@@ -17,35 +17,51 @@ One line installs the right archive for your machine, unpacks it into `~/.local/
 Linux x86-64:
 
 ```sh
-mkdir -p ~/.local/bin && curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin && genet
+mkdir -p ~/.local/bin && curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin && ~/.local/bin/genet
 ```
 
 macOS, Apple silicon or Intel. `uname -m` prints `arm64` on Apple silicon and `x86_64` on Intel, which are the two macOS archive names, so one line covers both:
 
 ```sh
-mkdir -p ~/.local/bin && curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-$(uname -m).tar.gz | tar -xz -C ~/.local/bin && genet
+mkdir -p ~/.local/bin && curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.0/genet-v0.1.0-macos-$(uname -m).tar.gz | tar -xz -C ~/.local/bin && ~/.local/bin/genet
 ```
 
 curl does not set the quarantine flag, so Gatekeeper does not stop it. A download through a browser would: the archives are not notarised, so that route needs right-click then **Open**.
 
-## Quick start
+## Install as a desktop app
 
-To build from source, install a recent stable Rust toolchain with Cargo.
+Install a recent stable Rust toolchain with Cargo. On macOS, install the Xcode Command Line Tools as well. Build and install Genet for your account with these commands.
 
 ```sh
 git clone https://github.com/partg952/Genet-Docker-Client.git
 cd Genet-Docker-Client
-cargo run --locked
+./install.sh
 ```
 
-If Genet can’t load containers, check that Docker is running and that your account can access the socket. Genet looks for the socket in this order: `DOCKER_HOST` when it names a `unix://` path, then `~/.docker/run/docker.sock` when that file exists, then `/var/run/docker.sock`. On macOS that second path is Docker Desktop’s own socket, so it works as soon as Docker Desktop is running. If you would rather keep the classic path, turn on **Settings → Advanced → Allow the default Docker socket to be used** in Docker Desktop, which creates the `/var/run/docker.sock` symlink. Click **Refresh** after restoring access.
+- **Linux** — Search for **Genet** in your application menu. The installer registers a `.desktop` entry and installs the icon and executable under `$XDG_DATA_HOME` or `~/.local/share`.
+- **macOS** — Open **Genet.app** in your user Applications folder (`~/Applications`) in Finder. The installer builds and signs the app locally.
 
-Run the parser tests with `cargo test --locked`. They use sample responses and run without a Docker daemon.
+Run the installer again after updating the source. The v0.1.0 archives contain standalone executables.
+
+## Running from source
+
+Run `cargo run --locked` from the checkout to launch a development build.
+
+Genet checks for a Unix socket in this order.
+
+1. The path in `DOCKER_HOST` when it starts with `unix://`.
+2. `~/.docker/run/docker.sock` if it exists. Docker Desktop uses this path on macOS.
+3. `/var/run/docker.sock`.
+
+If Genet can’t load containers, check that Docker is running and your account can access the socket. Click **Refresh** after restoring access.
+
+Run the tests with `cargo test --locked`. They use sample responses and run without a Docker daemon.
 
 ## Using Genet
 
 - **Containers** groups containers by state. Search by name, image, or ID prefix. Docker events update the list when containers start or stop.
-- **Logs** shows stdout and stderr. Scroll up to pause automatic scrolling, then turn on **Follow** to jump back to the newest line. **Copy logs** copies the lines in memory.
+- **Panels** collapse independently. Click **«** beside search or **»** beside Container details. Click the reverse arrow to reopen a panel. The collapsed list shows short names and status dots. Hover for the full name or click to switch containers.
+- **Logs** shows stdout and stderr. **Wrap** is on by default. Turn it off to scroll horizontally. Scroll up to pause automatic scrolling, then turn on **Follow** to jump back to the newest line. **Copy logs** copies the lines in memory.
 - **Details** shows the image, command, state, and short ID. Use **Copy ID** for the full ID. The panel also contains the **Start** and **Stop** controls.
 - **Live stats** appears in Details for a running container. It shows CPU usage, memory usage and limit, cumulative network traffic and disk I/O, and PID count.
 

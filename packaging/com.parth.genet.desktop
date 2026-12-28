@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Genet
+Comment=Manage Docker containers and view logs and resource usage
+Exec=genet
+Icon=com.parth.genet
+Terminal=false
+Categories=Development;
+Keywords=Docker;Containers;Logs;
+StartupWMClass=com.parth.genet
