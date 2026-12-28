@@ -1,0 +1,56 @@
+name: Linux install smoke test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-linux:
+    name: Install on Ubuntu
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install build and desktop-entry dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential \
+            desktop-file-utils \
+            libasound2-dev \
+            libdbus-1-dev \
+            libegl1-mesa-dev \
+            libgl1-mesa-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libxrandr-dev \
+            libxi-dev \
+            libxcursor-dev \
+            libxinerama-dev \
+            pkg-config
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run installer from a clean data directory
+        run: env -u XDG_DATA_HOME ./install.sh
+
+      - name: Verify installed binary, launcher, and icon
+        run: |
+          binary="$HOME/.local/share/genet/genet"
+          desktop="$HOME/.local/share/applications/com.parth.genet.desktop"
+          icon="$HOME/.local/share/icons/hicolor/128x128/apps/com.parth.genet.png"
+          test -x "$binary"
+          test -f "$desktop"
+          grep -Fx "Exec=\"$binary\"" "$desktop"
+          test -f "$icon"
+          desktop-file-validate "$desktop"
