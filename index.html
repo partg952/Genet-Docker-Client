@@ -97,11 +97,8 @@ h2{font-size:clamp(1.5rem,2.9vw,2.1rem);line-height:1.25;letter-spacing:-.03em;f
 .feature-copy{color:var(--muted);font-size:1rem;line-height:1.65;max-width:36em}
 
 /* how */
-.how{padding:6.5em 0 0}
-.how-line{font-size:clamp(1.05rem,1.9vw,1.35rem);line-height:1.55;letter-spacing:-.02em;color:var(--ink);max-width:32em;margin-bottom:2em}
+.how{padding:4em 0 0}
 .diagram-panel{padding:1.6em 1.4em;background:linear-gradient(180deg,var(--sheen),transparent 65%);box-shadow:none}
-.chips{display:flex;gap:.55em;flex-wrap:wrap;margin-top:1.4em}
-.chip{font:11px var(--mono);letter-spacing:.05em;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.55em .9em}
 
 /* diagram */
 .diagram{display:block;width:100%;max-width:820px;margin:0 auto;height:auto}
@@ -178,7 +175,7 @@ cd Genet-Docker-Client
   </div>
 </section>
 
-<section class="shot reveal">
+<section class="shot">
   <div class="wrap">
     <figure class="panel">
       <img src="assets/genet-overview.webp" width="1200" height="760" decoding="async" alt="Genet with a container selected: a search field and the container list grouped by state on the left, followed logs in the middle, and container details with live CPU, memory, network and disk stats on the right">
@@ -196,8 +193,7 @@ cd Genet-Docker-Client
 
 <section class="how">
   <div class="wrap">
-    <p class="how-line reveal">It talks to the Docker socket directly. One native binary, nothing shelling out to the <code>docker</code> CLI, and no daemon of its own to run.</p>
-    <div class="panel diagram-panel reveal">
+        <div class="panel diagram-panel">
       <svg class="diagram" viewBox="0 0 860 196" role="img" aria-label="genet sends HTTP over /var/run/docker.sock to dockerd, which runs your containers">
         <text class="d-cap" x="24" y="30">YOUR MACHINE</text>
         <rect class="d-node d-accent" x="20" y="52" width="180" height="92" rx="12"/>
@@ -215,11 +211,6 @@ cd Genet-Docker-Client
         <text class="d-title" x="740" y="93" text-anchor="middle">containers</text>
         <text class="d-sub" x="740" y="115" text-anchor="middle">running and exited</text>
       </svg>
-    </div>
-    <div class="chips reveal">
-      <span class="chip">one binary</span>
-      <span class="chip">no CLI underneath</span>
-      <span class="chip">no extra daemon</span>
     </div>
   </div>
 </section>
