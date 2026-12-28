@@ -94,16 +94,26 @@ h1{font-size:clamp(62px,10.4vw,132px);line-height:.9;font-weight:480;letter-spac
 .tab[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--panel-line)}
 .tabpanel[hidden]{display:none}
 .cmd{background:var(--panel);border:1px solid var(--panel-line);border-radius:4px;padding:16px 18px;font-family:var(--mono);font-size:11.5px;line-height:1.85;color:var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
-.prebuilt .copy{display:block;margin:10px 0 0 auto}
+.prebuilt .copy{display:block;margin:10px 0 0 0}
 
 /* 03 the client */
 .client{padding-top:104px}
-.client figure{margin-top:26px;max-width:none}
-@media(min-width:900px){
-  .client figure{width:calc(100% + var(--pad));margin-right:calc(var(--pad) * -1)}
-}
+.client-fig{margin-top:26px;max-width:none}
 .client img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:2px}
-figcaption{margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+figcaption{margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);line-height:1.7}
+@media(min-width:900px){
+  /* the window runs past the right rule and off the page edge, caption sits beside it */
+  .client-fig{display:grid;grid-template-columns:172px minmax(0,1fr);column-gap:44px;align-items:stretch;
+    width:calc(100% + var(--pad) + max(0px,(100vw - 1240px) / 2));
+    margin-right:calc(-1 * (var(--pad) + max(0px,(100vw - 1240px) / 2)))}
+  .client-fig .num{grid-column:1;grid-row:1;align-self:start}
+  .client-fig img{grid-column:2;grid-row:1;align-self:start;border-left:0}
+  .client-fig figcaption{grid-column:1;grid-row:1;align-self:end;margin:0;padding-bottom:2px;max-width:168px}
+}
+@media(min-width:1000px){
+  /* the window climbs over the section rule, clear of the install column */
+  .client-fig img{margin-top:-144px}
+}
 
 /* 04 engine */
 .engine{padding-top:104px}
@@ -211,8 +221,8 @@ footer{margin-top:110px;border-top:1px solid var(--line)}
   </section>
 
   <section class="client">
-    <p class="num"><b>03</b>The client</p>
-    <figure>
+    <figure class="client-fig">
+      <p class="num"><b>03</b>The client</p>
       <img src="assets/genet-overview.webp" width="1200" height="760" decoding="async" alt="Genet with a container selected: a search field and the container list grouped by state on the left, followed logs in the middle, and container details with live CPU, memory, network and disk stats on the right">
       <figcaption>One window: containers, logs, live stats, and the controls.</figcaption>
     </figure>
