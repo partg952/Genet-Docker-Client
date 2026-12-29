@@ -19,6 +19,8 @@ The installer chooses the prebuilt binary for Linux x86-64, Apple silicon or Int
 - **Linux** — Open **Genet** from your application menu. The launcher and icons go under `$XDG_DATA_HOME` or `~/.local/share`.
 - **macOS** — Open **Genet.app** in `~/Applications`. The installer uses `iconutil` and `codesign` to create the icon and sign the app locally.
 
+Both installers add a terminal launcher at `~/.local/bin/genet`. Run `genet` if `~/.local/bin` is on your `PATH`, or use `~/.local/bin/genet` directly. The installer prints the backup path if it replaces an older command.
+
 ## Build and install from source
 
 Install a recent stable Rust toolchain with Cargo. On macOS, install the Xcode Command Line Tools as well.

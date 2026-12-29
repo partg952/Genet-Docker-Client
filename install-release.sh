@@ -46,6 +46,14 @@ install_genet() {
         done
     fi
 
+    bin_dir="$HOME/.local/bin"
+    command_path="$bin_dir/genet"
+    mkdir -p "$bin_dir"
+    if [ -d "$command_path" ]; then
+        printf 'Cannot install the terminal command because %s is a directory.\n' "$command_path" >&2
+        exit 1
+    fi
+
     case "$os" in
         Linux)
             data="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -65,6 +73,7 @@ install_genet() {
                 desktop-file-validate "$temp/$id.desktop"
             fi
             install -m 644 "$temp/$id.desktop" "$desktop"
+            ln -s "$app/genet" "$temp/launcher"
             printf 'Open Genet from your application menu.\n'
             ;;
         Darwin)
@@ -85,6 +94,11 @@ install_genet() {
             iconutil -c icns "$icons" -o "$contents/Resources/Genet.icns"
             codesign --force --sign - "$app"
             codesign --verify "$app"
+            cat > "$temp/launcher" <<'LAUNCHER'
+#!/bin/sh
+exec open "$HOME/Applications/Genet.app"
+LAUNCHER
+            chmod 755 "$temp/launcher"
             printf 'Open %s in Finder.\n' "$app"
             ;;
         *)
@@ -92,6 +106,28 @@ install_genet() {
             exit 1
             ;;
     esac
+
+    # Earlier releases installed a standalone binary at this path.
+    if [ -L "$command_path" ] || [ -f "$command_path" ]; then
+        if [ -L "$command_path" ] && [ -L "$temp/launcher" ] &&
+            [ "$(readlink "$command_path")" = "$(readlink "$temp/launcher")" ]; then
+            rm "$command_path"
+        elif [ ! -L "$command_path" ] && [ ! -L "$temp/launcher" ] &&
+            cmp -s "$command_path" "$temp/launcher"; then
+            rm "$command_path"
+        else
+            backup=$(mktemp "$bin_dir/genet.backup.XXXXXX")
+            mv -f "$command_path" "$backup"
+            printf 'Saved the previous terminal command at %s\n' "$backup"
+        fi
+    fi
+    mv "$temp/launcher" "$command_path"
+    if [ "$(command -v genet || true)" = "$command_path" ]; then
+        printf 'From a terminal, run: genet\n'
+    else
+        printf '%s\n' 'From a terminal, run: ~/.local/bin/genet'
+        printf "%s\n" "To use the short command in this shell, run: export PATH=\"\$HOME/.local/bin:\$PATH\""
+    fi
 }
 
 install_genet "$@"
