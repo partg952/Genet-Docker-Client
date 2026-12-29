@@ -1,0 +1,105 @@
+name: Release builds
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach the binaries to
+        required: true
+        default: v0.1.1
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: linux-x86_64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+
+      # Built inside Ubuntu 22.04 (glibc 2.35) so the binary runs on 22.04 and
+      # newer. A current runner would raise the glibc floor.
+      - name: Build in an Ubuntu 22.04 container
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$PWD":/src -w /src ubuntu:22.04 bash -euo pipefail -c '
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              build-essential ca-certificates curl pkg-config libssl-dev \
+              libxkbcommon-dev libxkbcommon-x11-dev \
+              libx11-dev libxcursor-dev libxrandr-dev libxi-dev libxinerama-dev \
+              libgl1-mesa-dev libegl1-mesa-dev libwayland-dev \
+              libdbus-1-dev libasound2-dev
+            curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+            cargo build --release --locked
+          '
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag || github.ref_name }}"
+          mkdir -p dist
+          cp target/release/docker-client dist/genet
+          chmod +x dist/genet
+          tar -czf "genet-${tag}-linux-x86_64.tar.gz" -C dist genet
+
+      - name: Check the glibc floor
+        run: |
+          set -euo pipefail
+          highest=$(objdump -T dist/genet | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -u -V | tail -1)
+          echo "highest glibc symbol: $highest"
+          test "$(printf '%s\n2.35\n' "$highest" | sort -V | tail -1)" = "$highest" \
+            || { echo "binary needs glibc $highest, newer than the 2.35 floor"; exit 1; }
+
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag || github.ref_name }}"
+          gh release upload "$tag" "genet-${tag}-linux-x86_64.tar.gz" --clobber
+
+  macos:
+    name: ${{ matrix.target }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            asset: macos-arm64
+          - target: x86_64-apple-darwin
+            asset: macos-x86_64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          rustup target add "${{ matrix.target }}"
+          cargo build --release --locked --target "${{ matrix.target }}"
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag || github.ref_name }}"
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/docker-client" dist/genet
+          chmod +x dist/genet
+          tar -czf "genet-${tag}-${{ matrix.asset }}.tar.gz" -C dist genet
+
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag || github.ref_name }}"
+          gh release upload "$tag" "genet-${tag}-${{ matrix.asset }}.tar.gz" --clobber
