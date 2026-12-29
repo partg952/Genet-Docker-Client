@@ -80,8 +80,17 @@ img{display:block;max-width:100%}
   white-space:nowrap;
 }
 
+.headline{
+  margin-top:clamp(24px,4.4vw,56px);
+  font-size:clamp(21px,2.25vw,29px);
+  line-height:1.2;
+  letter-spacing:-.028em;
+  text-wrap:balance;
+  color:var(--ink);
+  font-weight:500;
+}
 .lede{
-  margin-top:clamp(28px,5vw,64px);
+  margin-top:clamp(10px,1.2vw,15px);
   font-size:clamp(16px,1.72vw,22px);
   line-height:1.41;
   letter-spacing:-.014em;
@@ -179,14 +188,15 @@ footer{border-top:1px solid var(--line);margin-top:clamp(26px,2.9vw,38px)}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="./"><img src="assets/genet-mark.png" alt="" width="19" height="19">Genet</a>
+  <a class="brand" href="./" aria-label="Genet home"><img src="assets/genet-mark.png" alt="" width="19" height="19"></a>
 </header>
 
 <main class="hero">
   <div class="left">
     <h1 class="wordmark">Genet</h1>
 
-    <p class="lede">A Docker client for the desktop.<br>Rust, straight to the Docker socket.<br><span class="dim">One binary, no CLI, no daemon.</span></p>
+    <p class="headline">A Docker client for the desktop.</p>
+    <p class="lede">Rust, straight to the Docker socket.<br><span class="dim">One binary, no CLI, no daemon.</span></p>
 
     <section class="install" aria-labelledby="install-label">
       <p class="install-label" id="install-label">Install</p>
