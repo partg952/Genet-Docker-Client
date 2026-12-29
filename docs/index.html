@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Docs — Genet</title>
+<meta name="description" content="Install, run and understand Genet: requirements, the three panels, the Docker Engine calls it makes and how it reads them.">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fdfdfb">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://partg952.github.io/Genet-Docker-Client/docs/">
+<link rel="canonical" href="https://partg952.github.io/Genet-Docker-Client/docs/">
+<meta property="og:site_name" content="Genet">
+<meta property="og:title" content="Docs — Genet">
+<meta property="og:description" content="Install, run and understand Genet: requirements, the three panels, the Docker Engine calls it makes and how it reads them.">
+<meta property="og:image" content="https://partg952.github.io/Genet-Docker-Client/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docs — Genet">
+<meta name="twitter:description" content="Install, run and understand Genet: requirements, the three panels and the Docker Engine calls it makes.">
+<meta name="twitter:image" content="https://partg952.github.io/Genet-Docker-Client/assets/og.png">
+<style>
+@font-face{font-family:Inter;src:url(../assets/fonts/inter.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(../assets/fonts/mono.woff2) format('woff2');font-weight:100 800;font-style:normal;font-display:swap}
+:root{
+  --bg:#fdfdfb;--ink:#000;--ink-2:#1b1c1e;--dim:#8a8b8f;--line:#ededeb;
+  --mono-ink:#2d2d2d;--faint:#9c9c9c;--faint-2:#a1a1a1;--accent:#ee7e34;--wash:#f5f4f0;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --pad:clamp(20px,5.3vw,76px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink-2);font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.top{padding:clamp(22px,3.9vw,46px) var(--pad) 0;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:560;letter-spacing:-.01em;color:var(--ink-2)}
+.brand img{width:30px;height:30px}
+.topnav{display:flex;gap:18px;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.topnav a:hover{color:var(--ink)}
+.page{flex:1;display:grid;grid-template-columns:186px minmax(0,1fr);gap:clamp(28px,4vw,64px);max-width:1120px;width:100%;margin:0 auto;padding:clamp(30px,4.6vw,62px) var(--pad) 0;align-items:start;align-content:start}
+.rail{position:sticky;top:38px}
+.rail p{font-family:var(--mono);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--faint-2);margin-bottom:14px}
+.rail ol{list-style:none;display:grid;gap:9px}
+.rail a{display:grid;grid-template-columns:22px 1fr;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);line-height:1.5}
+.rail a span{color:#cfcfcc}
+.rail a{border-bottom:0}
+.rail a:hover{color:var(--ink)}
+.doc{min-width:0;max-width:70ch}
+h1{font-size:clamp(34px,4.4vw,54px);line-height:1;letter-spacing:-.035em;font-weight:500;color:var(--ink)}
+.lede{margin-top:16px;font-size:clamp(15px,1.5vw,18px);line-height:1.55;letter-spacing:-.012em;color:var(--dim);max-width:56ch}
+.lede a{color:var(--ink-2);border-bottom:1px solid var(--line)}
+h2{margin:clamp(38px,4.4vw,58px) 0 20px;padding-top:18px;border-top:1px solid var(--line);font-size:clamp(21px,2.2vw,26px);line-height:1.2;letter-spacing:-.028em;font-weight:600;color:var(--ink)}
+h3{margin:30px 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);font-weight:500}
+p{margin:0 0 15px;font-size:16px;line-height:1.66;letter-spacing:-.006em}
+ul{margin:0 0 16px;padding-left:16px}
+li{font-size:16px;line-height:1.66;margin:7px 0}
+li::marker{color:#c9c9c6}
+strong{font-weight:600;color:var(--ink)}
+em{font-style:italic}
+
+
+code{font-family:var(--mono);font-size:.845em;background:var(--wash);border:1px solid var(--line);border-radius:3px;padding:.1em .34em;color:var(--mono-ink)}
+pre{position:relative;border:1px solid var(--line);padding:14px 16px;margin:0 0 18px;overflow:hidden}
+pre code{display:block;font-family:var(--mono);font-size:11.5px;line-height:1.68;background:none;border:0;padding:0;color:var(--mono-ink);white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+pre .nb{white-space:nowrap}
+pre .p{color:var(--accent);user-select:none}
+pre .cpy{position:absolute;top:9px;right:11px;font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint-2);background:var(--bg);border:0;padding:2px 0 2px 8px;cursor:pointer;-webkit-appearance:none;appearance:none}
+pre .cpy:hover,pre .cpy:focus-visible{color:var(--ink)}
+pre .cpy.done{color:var(--accent)}
+pre.has-cpy{padding-right:64px}
+.note{border-left:2px solid var(--accent);padding:2px 0 2px 14px;color:var(--dim);margin:0 0 18px;font-size:15px;line-height:1.62}
+table{width:100%;border-collapse:collapse;margin:0 0 18px}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px;line-height:1.5}
+td:first-child{font-family:var(--mono);font-size:11px;white-space:nowrap;color:#6f7175;width:1%;padding-right:20px}
+td strong{color:var(--ink)}
+.install{border:1px solid var(--line);padding:13px 15px 12px;margin:0 0 18px}
+.install .tabs{display:flex;flex-wrap:wrap;gap:2px 16px;border-bottom:1px solid var(--line);margin-bottom:11px}
+.install .tab{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint-2);background:none;border:0;border-bottom:1px solid transparent;padding:2px 0 6px;margin-bottom:-1px;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none}
+.install .tab:hover{color:var(--ink-2)}
+.install .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.install pre{border:0;padding:0;margin:0;overflow:visible}
+.install .copy{display:block;margin:11px 0 0 auto;font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint-2);background:none;border:0;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.install .copy:hover,.install .copy.done{color:var(--accent)}
+.tabpanel[hidden]{display:none}
+.diagram-panel{border:1px solid var(--line);padding:16px 14px;margin:0 0 18px}
+.diagram{display:block;width:100%;max-width:720px;margin:0 auto;height:auto}
+.d-node{fill:var(--bg);stroke:#dededb;stroke-width:1.4}
+.d-accent{stroke:var(--accent);stroke-width:1.6}
+.d-cap{fill:var(--faint-2);font:10px var(--mono);letter-spacing:.16em}
+.d-title{fill:var(--ink);font-family:var(--sans);font-size:15px;font-weight:560}
+.d-sub{fill:var(--dim);font-family:var(--sans);font-size:11.5px}
+.d-mono{fill:var(--dim);font:11px var(--mono)}
+.d-link{stroke:#c9c9c6;stroke-width:1.3}
+.d-head{fill:#c9c9c6}
+footer{border-top:1px solid var(--line);margin-top:clamp(34px,4.6vw,62px)}
+.foot{padding:15px var(--pad) 17px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px 18px;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);max-width:1120px;margin:0 auto}
+.foot .mid{justify-self:center;white-space:nowrap}
+.foot nav{justify-self:end;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.foot nav a:hover{color:var(--ink)}
+.foot .sep{color:#d8d8d6}
+@media (max-width:820px){
+  .page{grid-template-columns:minmax(0,1fr);gap:0;padding-top:clamp(24px,5vw,38px)}
+  .rail{position:static;padding-bottom:22px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+  .rail ol{grid-template-columns:1fr 1fr;gap:8px 18px}
+  .doc{max-width:none}
+}
+@media (max-width:560px){
+  .rail ol{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr;gap:7px}
+  .foot .mid,.foot nav{justify-self:start}
+  td:first-child{white-space:normal;overflow-wrap:anywhere}
+  h1{font-size:clamp(30px,9vw,40px)}
+}
+
+.doc p a,.doc li a,.doc td a,.note a{color:var(--ink);border-bottom:1px solid #d8d8d5}
+.doc p a:hover,.doc li a:hover,.doc td a:hover,.note a:hover{border-bottom-color:var(--ink)}
+@media (max-width:560px){.rail ol{grid-template-columns:1fr 1fr;gap:9px 16px}.rail a{font-size:9.5px;letter-spacing:.08em}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" aria-label="Genet home"><img src="../assets/genet-mark.png" alt="" width="30" height="30"></a>
+  <nav class="topnav">
+    <a href="./">Docs</a>
+    <a href="https://github.com/partg952/Genet-Docker-Client/releases">Releases</a>
+    <a href="https://github.com/partg952/Genet-Docker-Client">GitHub</a>
+  </nav>
+</header>
+<div class="page">
+  <nav class="rail" aria-label="On this page">
+    <p>On this page</p>
+    <ol>
+      <li><a href="#install"><span>01</span>Install</a></li>
+      <li><a href="#run"><span>02</span>Run</a></li>
+      <li><a href="#window"><span>03</span>The window</a></li>
+      <li><a href="#api"><span>04</span>Talking to Docker</a></li>
+      <li><a href="#shapes"><span>05</span>Four response shapes</a></li>
+      <li><a href="#threads"><span>06</span>Threads</a></li>
+      <li><a href="#map"><span>07</span>Source map</a></li>
+      <li><a href="#status"><span>08</span>Status</a></li>
+    </ol>
+  </nav>
+  <div class="doc">
+
+
+<h1>Docs</h1>
+<p class="lede">Install it, run it, and a look at how it works inside. Everything here is read from the source in <a href="https://github.com/partg952/Genet-Docker-Client">partg952/Genet-Docker-Client</a>.</p>
+
+<h2 id="install">Install</h2>
+
+<p>The v0.1.1 release has Linux and macOS archives. The recommended route is to build and install from source, which needs Rust and Cargo.</p>
+
+<h3>Recommended: install from source with install.sh</h3>
+
+<p>Install a recent stable Rust toolchain with Cargo. On macOS, install the Xcode Command Line Tools as well. Clone the repository, then run the installer:</p>
+
+<pre><code><span class="p">$</span> git clone https://<span class="nb">github.com</span>/<wbr>partg952/<wbr><span class="nb">Genet-Docker-Client.git</span>
+<span class="p">$</span> cd Genet-Docker-Client
+<span class="p">$</span> ./install.sh</code></pre>
+
+<ul>
+<li><strong>Linux</strong> &mdash; search for <em>Genet</em> in your application menu. The installer registers a <code>.desktop</code> entry and installs the icon and executable under <code>$XDG_DATA_HOME</code> or <code>~/.local/share</code>.</li>
+<li><strong>macOS</strong> &mdash; open <strong>Genet.app</strong> in your user Applications folder (<code>~/Applications</code>) in Finder. The installer builds and signs the app locally.</li>
+</ul>
+
+<p>Run <code>./install.sh</code> again from the checkout after updating the source.</p>
+
+<h3>Prebuilt archives (no Rust required)</h3>
+
+<p>For a machine without Rust, one line fetches the v0.1.1 archive for your platform, unpacks it into <code>~/.local/bin</code> and starts it. The Linux x86-64 archive is 7.0&nbsp;MB and holds a single 17.8&nbsp;MB binary, built on Ubuntu 22.04; the macOS archives are about 5.2&nbsp;MB each. There is no Linux arm64 archive, so on an ARM Linux machine use the source install above.</p>
+<div class="install">
+  <div class="tabs" role="tablist" aria-label="Platform">
+    <button type="button" class="tab" role="tab" id="tab-linux" aria-controls="install-linux" aria-selected="true" tabindex="0" data-tab="linux">Linux x86-64</button>
+    <button type="button" class="tab" role="tab" id="tab-mac-arm" aria-controls="install-mac-arm" aria-selected="false" tabindex="-1" data-tab="mac-arm">Apple Silicon</button>
+    <button type="button" class="tab" role="tab" id="tab-mac-intel" aria-controls="install-mac-intel" aria-selected="false" tabindex="-1" data-tab="mac-intel">Intel</button>
+  </div>
+  <pre class="cmd tabpanel" id="install-linux" role="tabpanel" aria-labelledby="tab-linux" data-tab="linux"><code data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.1/genet-v0.1.1-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; ~/.local/bin/genet"><span class="p">$</span> mkdir -p ~/.local/bin &amp;&amp; curl -L https://<span class="nb">github.com</span>/<wbr>partg952/<wbr><span class="nb">Genet-Docker-Client</span>/<wbr>releases/<wbr>download/<wbr><span class="nb">v0.1.1</span>/<wbr><span class="nb">genet-v0.1.1-linux-x86_64.tar.gz</span> | tar -xz -C ~/.local/bin &amp;&amp; ~/.local/bin/genet</code></pre>
+  <pre class="cmd tabpanel" id="install-mac-arm" role="tabpanel" aria-labelledby="tab-mac-arm" data-tab="mac-arm" hidden><code data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.1/genet-v0.1.1-macos-arm64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; ~/.local/bin/genet"><span class="p">$</span> mkdir -p ~/.local/bin &amp;&amp; curl -L https://<span class="nb">github.com</span>/<wbr>partg952/<wbr><span class="nb">Genet-Docker-Client</span>/<wbr>releases/<wbr>download/<wbr><span class="nb">v0.1.1</span>/<wbr><span class="nb">genet-v0.1.1-macos-arm64.tar.gz</span> | tar -xz -C ~/.local/bin &amp;&amp; ~/.local/bin/genet</code></pre>
+  <pre class="cmd tabpanel" id="install-mac-intel" role="tabpanel" aria-labelledby="tab-mac-intel" data-tab="mac-intel" hidden><code data-cmd="mkdir -p ~/.local/bin &amp;&amp; curl -L https://github.com/partg952/Genet-Docker-Client/releases/download/v0.1.1/genet-v0.1.1-macos-x86_64.tar.gz | tar -xz -C ~/.local/bin &amp;&amp; ~/.local/bin/genet"><span class="p">$</span> mkdir -p ~/.local/bin &amp;&amp; curl -L https://<span class="nb">github.com</span>/<wbr>partg952/<wbr><span class="nb">Genet-Docker-Client</span>/<wbr>releases/<wbr>download/<wbr><span class="nb">v0.1.1</span>/<wbr><span class="nb">genet-v0.1.1-macos-x86_64.tar.gz</span> | tar -xz -C ~/.local/bin &amp;&amp; ~/.local/bin/genet</code></pre>
+  <button type="button" class="copy" id="copy-btn">Copy</button>
+</div>
+
+<p>curl does not set the quarantine flag, so Gatekeeper does not stop it. A download through a browser would: the archives are not notarised, so that route needs right-click then <em>Open</em>.</p>
+
+<p>The line runs the binary by its full path, so it starts whether or not <code>~/.local/bin</code> is on your <code>PATH</code>. Most desktop distributions already have it there; if typing <code>genet</code> later says <code>command not found</code>, open a new terminal or add that directory to your <code>PATH</code>.</p>
+
+<p>You need a graphical desktop, a running Docker Engine, and access to <code>/var/run/docker.sock</code>. The notes for this build are at <a href="https://github.com/partg952/Genet-Docker-Client/releases/tag/v0.1.1">releases/tag/v0.1.1</a>.</p>
+
+<p class="note">The binary is dynamically linked and asks for at most <code>GLIBC_2.35</code>, the version in Ubuntu 22.04, so it runs on Ubuntu 22.04 and newer and on any distribution at least that new. On an older system the loader stops it with a <code>GLIBC_2.35 not found</code> error; build from source there instead.</p>
+
+
+
+<h3>Requirements</h3>
+<ul>
+<li>A Rust toolchain that supports edition 2024, which means Rust 1.85 or newer. Only needed for a source build or <code>install.sh</code>.</li>
+<li>On macOS, the Xcode Command Line Tools, which <code>install.sh</code> uses to build and sign the app.</li>
+<li>A running Docker Engine.</li>
+<li>Access to the Docker socket. Genet tries <code>DOCKER_HOST</code> when it names a <code>unix://</code> path, then <code>~/.docker/run/docker.sock</code> when that file exists, then <code>/var/run/docker.sock</code>. On Linux the last one is the usual case and your user needs to be in the <code>docker</code> group; on macOS the second is Docker Desktop's own socket, and <strong>Settings &rarr; Advanced &rarr; Allow the default Docker socket to be used</strong> creates the <code>/var/run/docker.sock</code> symlink instead.</li>
+<li>Linux or macOS. The client opens a Unix socket through <code>std::os::unix::net::UnixStream</code>, so there is no Windows build. Windows named pipes are on the roadmap.</li>
+</ul>
+
+<h3>Build from source</h3>
+<pre><code><span class="p">$</span> git clone https://<span class="nb">github.com</span>/<wbr>partg952/<wbr><span class="nb">Genet-Docker-Client</span>
+<span class="p">$</span> cd Genet-Docker-Client
+<span class="p">$</span> cargo build --release --locked</code></pre>
+
+<p>That leaves the binary at <code>target/release/docker-client</code>.</p>
+
+<h3>Install with cargo</h3>
+<pre><code><span class="p">$</span> cargo install --git https://<span class="nb">github.com</span>/<wbr>partg952/<wbr><span class="nb">Genet-Docker-Client</span> --bin docker-client</code></pre>
+
+<p>A source build and <code>cargo install</code> both name the binary <code>docker-client</code>, because that is the crate name; <code>install.sh</code> installs it as <code>genet</code>, and so does the release archive. The window title is <em>Genet</em> and the app id is <code>com.parth.genet</code> either way.</p>
+
+<h3>Tests</h3>
+<pre><code><span class="p">$</span> cargo test --locked</code></pre>
+
+<p>Ten unit tests, none of which need a Docker daemon. They feed recorded responses into the log reader, the stats parser, the event parser, the action reply check and the socket path lookup.</p>
+
+<h2 id="run">Run</h2>
+
+<p>If you used the prebuilt archive, the binary is at <code>~/.local/bin/genet</code>:</p>
+
+<pre><code><span class="p">$</span> ~/.local/bin/genet</code></pre>
+
+<p>If you used <code>./install.sh</code>, open Genet from the application menu on Linux or from <code>~/Applications/Genet.app</code> in Finder on macOS.</p>
+
+<p>From a source checkout, run it through cargo or straight from the build directory:</p>
+
+<pre><code><span class="p">$</span> cargo run --locked</code></pre>
+
+<pre><code><span class="p">$</span> ./target/release/docker-client</code></pre>
+
+<p class="note">The container list is fetched while the window is being created, so the first frame waits for <code>dockerd</code> to answer. If the socket cannot be opened the window still opens: the header shows the error in red and <strong>Refresh</strong> tries again.</p>
+
+<h2 id="window">The window</h2>
+
+<p>Three panels under a header that carries the container count and <strong>Refresh</strong>. Each side panel collapses on its own: the <strong>&laquo;</strong> arrow beside search closes the container list, the <strong>&raquo;</strong> arrow beside Container details closes the details panel, and the reverse arrow brings it back. A collapsed list keeps short names and status dots, so hover for the full name or click to switch containers.</p>
+
+<h3>Left: containers</h3>
+<p>A search field at the top filters by name, by image, or by the start of a container ID, with an <code>&times;</code> to clear it. Below that the containers are grouped by state, <strong>RUNNING</strong> first and then <strong>EXITED</strong>, each group carrying its own count. The selected row is highlighted.</p>
+
+<h3>Middle: logs</h3>
+<p>Logs for the selected container in monospace, pinned to the bottom while following. <strong>Wrap</strong> is on by default; turn it off to scroll horizontally. Selecting a container loads its last 200 lines and then follows new output. The view keeps the newest 1000 lines and drops the oldest. <strong>Follow</strong> re-pins to the newest line, <strong>Clear</strong> empties the view while output keeps arriving, and <strong>Copy logs</strong> copies what is in memory. Scrolling up turns following off. If the stream breaks while the container is running, it reconnects two seconds later.</p>
+
+<h3>Right: details</h3>
+<p>The container name with a state badge, then <strong>Start</strong> and <strong>Stop</strong>. A click sends the request on its own thread and both buttons stay disabled while it is in flight, the clicked one reading <em>Starting&hellip;</em> or <em>Stopping&hellip;</em>; the reply or the matching Docker event settles the row, and a failure shows in the header. For a running container <strong>Live stats</strong> follows: CPU percent, memory used against its limit, network RX and TX, disk read and write, and the PID count. Under that, Image, the first 12 characters of the container ID with <strong>Copy ID</strong>, and the command.</p>
+
+<h2 id="api">Talking to Docker</h2>
+
+<p>Genet writes HTTP/1.0 requests onto <code>/var/run/docker.sock</code> by hand. Six Engine API calls cover the whole app:</p>
+
+<pre><code>GET  /containers/json?all=1
+GET  /events
+GET  /containers/{id}/logs?stdout=true&amp;stderr=true&amp;follow=true&amp;tail=200
+GET  /containers/{id}/stats?stream=true
+POST /containers/{id}/start
+POST /containers/{id}/stop</code></pre>
+
+<p>Each one-shot request is a string: <code>METHOD path HTTP/1.0</code>, a <code>Host</code> header, <code>Connection: close</code>, then a blank line. The response is read to EOF and the HTTP headers are dropped at the first blank line before anything is parsed. The three streaming calls never close on their own, so they get their own reader that checks the status line and the <code>Content-Type</code> before any body is parsed.</p>
+
+<div class="diagram-panel">
+  <svg class="diagram" viewBox="0 0 860 196" role="img" aria-label="genet sends HTTP over /var/run/docker.sock to dockerd, which runs your containers">
+    <text class="d-cap" x="24" y="30">YOUR MACHINE</text>
+    <rect class="d-node d-accent" x="20" y="52" width="180" height="92" rx="12"/>
+    <text class="d-title" x="110" y="93" text-anchor="middle">genet</text>
+    <text class="d-sub" x="110" y="115" text-anchor="middle">Rust + egui</text>
+    <line class="d-link" x1="200" y1="98" x2="344" y2="98"/>
+    <path class="d-head" d="M350 98l-10-5.5v11z"/>
+    <text class="d-mono" x="272" y="84" text-anchor="middle">/var/run/docker.sock</text>
+    <rect class="d-node" x="350" y="52" width="176" height="92" rx="12"/>
+    <text class="d-title" x="438" y="93" text-anchor="middle">dockerd</text>
+    <text class="d-sub" x="438" y="115" text-anchor="middle">Docker Engine</text>
+    <line class="d-link" x1="526" y1="98" x2="628" y2="98"/>
+    <path class="d-head" d="M634 98l-10-5.5v11z"/>
+    <rect class="d-node" x="634" y="52" width="212" height="92" rx="12"/>
+    <text class="d-title" x="740" y="93" text-anchor="middle">containers</text>
+    <text class="d-sub" x="740" y="115" text-anchor="middle">running and exited</text>
+  </svg>
+</div>
+
+<p>The socket is a local file. genet opens it, writes the request and reads the reply; <code>dockerd</code> does the rest, and the containers never know a GUI is watching.</p>
+
+<h2 id="shapes">Four response shapes</h2>
+
+<p>The same socket carries four different formats, and each one has its own reader.</p>
+
+<h3>Container list: one JSON array</h3>
+<p>Read to EOF, headers stripped, deserialized into a struct that keeps only what the UI shows: ID, command, names, created, image and state. The rest of Docker's container JSON never reaches the app.</p>
+
+<h3>Events: newline-delimited JSON</h3>
+<p>A long-lived stream. The reader consumes bytes until it hits an empty line, which marks the end of the response headers, then parses one event per line. Only container events with an <code>Action</code> of <code>start</code>, <code>stop</code> or <code>die</code> change anything on screen; anything else, including the older <code>status</code> and <code>id</code> field names and lines that are not events at all, is dropped without an error. The container list is fetched once when the stream opens, so a change made between the first list request and the subscription is not missed; after that the matching container's state field is overwritten in place rather than re-fetching the list.</p>
+
+<h3>Logs: raw text or multiplexed frames</h3>
+<p>The log endpoint answers in one of two formats. A container with a TTY gets plain text. Everything else gets multiplexed frames. The response's <code>Content-Type</code> says which, and older daemons label both as <code>raw-stream</code>, so Genet also peeks at the first byte: a 1, 2 or 3 means frames.</p>
+
+<p>Each frame is an 8-byte header and a payload. Byte 0 is the stream, 1 for stdout and 2 for stderr. Bytes 1 to 3 must be zero. Bytes 4 to 7 are the payload length as a big-endian <code>u32</code>. Genet reads the header, reads exactly that many bytes, and splits them into lines.</p>
+
+<pre><code>let framed = content_type.starts_with("application/vnd.docker.multiplexed-stream")
+    || matches!(reader.fill_buf()?.first(), Some(1 | 2 | 3));
+// ...
+let mut header = [0; 8];
+reader.read(&amp;mut header[..1])?;
+reader.read_exact(&amp;mut header[1..])?;
+if !matches!(header[0], 1..=3) || header[1..4] != [0; 3] {
+    return Err("Invalid Docker log frame".into());
+}
+let length = u32::from_be_bytes(header[4..].try_into()?) as u64;
+let mut payload = reader.by_ref().take(length);</code></pre>
+
+<p>Two details that matter in practice. A line can be split across two frames, and so can a UTF-8 character, so stdout and stderr each keep a pending buffer and are only joined when a newline arrives. And a frame shorter than its stated length is an error rather than a line: the reader stops with <code>Incomplete Docker log frame</code> instead of showing half of one. Docker timestamps are never requested, so the times in the log panel are the containers' own.</p>
+
+<h3>Stats: a stream of JSON samples</h3>
+<p><code>/stats?stream=true</code> never ends on its own. It writes one JSON object after another, each a full sample of counters. Genet checks the response headers, then hands the body to <code>serde_json</code>'s streaming deserializer, which yields one value at a time without waiting for the stream to close.</p>
+<p>The numbers are derived, not passed through. CPU percent is the difference in container usage over the difference in system usage between <code>cpu_stats</code> and <code>precpu_stats</code>, multiplied by the online CPU count. Memory subtracts the inactive file cache from usage, the same way <code>docker stats</code> does. Network and disk are summed across every interface and device in the sample.</p>
+
+<h2 id="threads">Threads</h2>
+
+<p>Five threads, no shared mutable state. The UI thread owns every piece of application state; the background threads only send messages.</p>
+
+<ul>
+<li><strong>Events.</strong> Started in <code>main()</code> through <code>watch_events()</code> before the window opens. Owns the <code>/events</code> socket, skips the response headers, fetches the container list once so the view cannot start stale, then sends a <code>DockerEvents</code> value per container event. If the socket drops it sleeps two seconds and connects again.</li>
+<li><strong>Action.</strong> One short-lived thread per Start or Stop. It sends the request, returns the result on a channel and ends, so a slow daemon never freezes the window.</li>
+<li><strong>Logs.</strong> One per selected container. The stream keeps a clone of its socket and shuts it down when the stream is dropped, because an idle container may never write again to wake a blocked read.</li>
+<li><strong>Stats.</strong> One per running container. It reads with a 10-second timeout, and when the stream fails it sends the error and retries five seconds later.</li>
+<li><strong>UI.</strong> Drains the channels with <code>try_recv()</code> at the top of <code>update()</code>, at most 512 log lines per frame, and asks for a repaint every 200&nbsp;ms.</li>
+</ul>
+
+<pre><code>pub enum DockerEvents {
+    StartContainer(EventDetails),
+    StopContainer(EventDetails),
+    Resync(Vec&lt;ContainerInfo&gt;),
+}</code></pre>
+
+<p>Channels carry everything between threads. Events use a plain <code>mpsc::channel</code>, logs a <code>sync_channel</code> buffering 512 lines, and stats a <code>sync_channel(1)</code>, so a slow reader applies backpressure instead of queueing samples forever. There is no mutex over application state, so the events thread cannot block the UI and a container that stops logging cannot stall the others.</p>
+
+<p>Everything else is synchronous on the UI thread: the container list is fetched in the app constructor, and every panel is drawn from state the UI thread already owns. Start and Stop are the only requests that leave it.</p>
+
+<h2 id="map">Source map</h2>
+
+<table>
+<tr><td>src/app.rs</td><td>237 lines. Application state, the frame, the pending start or stop action, and the wiring for the panels beside it.</td></tr>
+<tr><td>src/app/sidebar.rs</td><td>234 lines. The container list: the search field, the RUNNING and EXITED groups with their counts, selection, and the collapse arrow.</td></tr>
+<tr><td>src/app/details.rs</td><td>228 lines. Container details: Start and Stop, the live stats block, image, ID and command with <strong>Copy ID</strong>, and the collapse arrow.</td></tr>
+<tr><td>src/app/logs.rs</td><td>152 lines. The log panel: the buffer, wrapping, following, Clear and Copy logs.</td></tr>
+<tr><td>src/app/header.rs</td><td>32 lines. The header bar: the mark, the container count and Refresh.</td></tr>
+<tr><td>src/app/theme.rs</td><td>48 lines. The palette, the panel frame and the spacing the widgets are drawn with.</td></tr>
+<tr><td>src/core/logs.rs</td><td>159 lines. The log stream, format detection, frame reading, line splitting, and three tests.</td></tr>
+<tr><td>src/core/stats.rs</td><td>152 lines. Stats samples to CPU, memory, network, disk and PIDs, and three tests.</td></tr>
+<tr><td>src/core/events.rs</td><td>110 lines. Event JSON to the <code>DockerEvents</code> enum, the reconnecting events thread, and two tests.</td></tr>
+<tr><td>src/core/connection.rs</td><td>104 lines. Where the socket path comes from, UnixStream connect, write, read, the response header reader that checks for a 200, and one test.</td></tr>
+<tr><td>src/core/requests.rs</td><td>103 lines. The request strings, the one-shot calls with their reply check, the stats thread, and one test.</td></tr>
+<tr><td>src/core/parser.rs</td><td>38 lines. serde structs, header stripping, JSON array parsing.</td></tr>
+<tr><td>src/main.rs</td><td>24 lines. Window options, icon, then <code>watch_events()</code>.</td></tr>
+<tr><td>src/core/long_connection.rs</td><td>17 lines. The <code>/events</code> socket and its request string.</td></tr>
+<tr><td>src/core/mod.rs</td><td>7 lines. Module list.</td></tr>
+</table>
+
+<p>1,645 lines of Rust in total. Dependencies: <code>eframe</code> and <code>egui_extras</code> 0.33.3, <code>serde</code>, <code>serde_json</code>, <code>struct_iterable</code> for the derive that walks struct fields, and <code>reqwest</code>, which is declared but not used.</p>
+
+<h2 id="status">Status</h2>
+
+<p>v0.1.1, released on 29 December 2026. The tag <code>v0.1.1</code> is the commit the three archives are built from, and the release workflow builds all three in CI: Linux inside an Ubuntu 22.04 container, macOS on an arm64 and an x86_64 runner. This release carries the socket resolution change, the terminal launcher and the desktop icons, and the Linux archive now needs glibc 2.35 instead of 2.43.</p>
+
+<h3>Tests</h3>
+<p>Ten unit tests, none of which need a Docker daemon: one in <code>connection.rs</code> for reading a unix socket path out of <code>DOCKER_HOST</code>, three in <code>logs.rs</code> for raw output, split frames and truncated responses, three in <code>stats.rs</code> for the CPU maths, missing counters and multiple samples in one stream, two in <code>events.rs</code> for current and legacy event JSON and for ignoring unrelated lines, and one in <code>requests.rs</code> for the 204 and 304 replies and Docker's error message.</p>
+
+<h3>Not implemented yet</h3>
+<ul>
+<li>Restart. There is no restart control and no restart call in the code; stopping and starting is two clicks.</li>
+<li>An inspect view, image and volume management.</li>
+<li>Multiple hosts, and Windows named pipes.</li>
+<li>Filtering inside the log panel.</li>
+</ul>
+
+<p>There is still no license file. BraceletCI runs <code>cargo build</code> in a <code>rust:latest</code> image. GitHub Actions checks the Linux <code>install.sh</code> flow on pushes and pull requests to <code>master</code>, and builds the macOS archives when a release is published or manually dispatched.</p>
+
+  </div>
+</div>
+<footer>
+  <div class="foot">
+    <span>Genet <span class="sep">&middot;</span> v0.1.1</span>
+    <span class="mid">Linux x86-64 <span class="sep">&middot;</span> macOS</span>
+    <nav>
+      <a href="../">Home</a><span class="sep">&middot;</span>
+      <a href="https://github.com/partg952/Genet-Docker-Client/releases">Releases</a><span class="sep">&middot;</span>
+      <a href="https://github.com/partg952/Genet-Docker-Client">GitHub</a>
+    </nav>
+  </div>
+</footer>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.install .tab')),
+      panels=[].slice.call(document.querySelectorAll('.install .tabpanel')),
+      timer=null;
+  function reset(){
+    if(timer)clearTimeout(timer);timer=null;
+    [].forEach.call(document.querySelectorAll('.copy,.cpy'),function(b){b.textContent='Copy';b.classList.remove('done')});
+  }
+  function activePanel(){for(var i=0;i<panels.length;i++){if(!panels[i].hidden)return panels[i]}return panels[0]}
+  function select(key,move){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-tab')===key;
+      t.setAttribute('aria-selected',on?'true':'false');
+      t.tabIndex=on?0:-1;
+      if(on&&move)t.focus();
+    });
+    panels.forEach(function(p){p.hidden=p.getAttribute('data-tab')!==key});
+    reset();
+  }
+  function copyText(text,btn){
+    function done(t){btn.textContent=t;btn.classList.add('done');if(timer)clearTimeout(timer);timer=setTimeout(reset,1800)}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+      ta.style.position='absolute';ta.style.left='-9999px';document.body.appendChild(ta);
+      ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+      document.body.removeChild(ta);done(ok?'Copied':'Select');
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done('Copied')},fallback)}else{fallback()}
+  }
+  var ib=document.querySelector('.install .copy');
+  if(ib)ib.addEventListener('click',function(){
+    var c=activePanel().querySelector('code');
+    copyText(c.getAttribute('data-cmd')||c.textContent,ib);
+  });
+  [].forEach.call(document.querySelectorAll('.doc pre'),function(pre){
+    if(pre.closest('.install'))return;
+    var code=pre.querySelector('code');if(!code)return;
+    pre.classList.add('has-cpy');
+    var b=document.createElement('button');
+    b.type='button';b.className='cpy';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var t=code.textContent.split('\n').map(function(l){return l.replace(/^\$ /,'')}).join('\n');
+      copyText(t,b);
+    });
+    pre.appendChild(b);
+  });
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){select(t.getAttribute('data-tab'),false)});
+    t.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;
+      e.preventDefault();
+      var n=tabs[(i+d+tabs.length)%tabs.length];
+      select(n.getAttribute('data-tab'),true);
+    });
+  });
+  function platform(){
+    var ua=navigator.userAgent||'',
+        plat=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+    if(/android/i.test(ua))return 'linux';
+    if(/mac/i.test(plat)||/mac os x/i.test(ua))return 'mac-arm';
+    if(/linux|x11/i.test(plat)||/linux|x11/i.test(ua))return 'linux';
+    return 'linux';
+  }
+  select(platform(),false);
+})();
+</script>
+</body>
+</html>
